@@ -10,6 +10,7 @@ A fan site for idntt, tripleS and ARTMS: rank your favourite members, make tier 
 - **Community:** a leaderboard built from everyone's rankings, plus a live feed of recent rankings with each person's country flag.
 - **Objekts:** browse every objekt found so far and filter by member, season or class and sort them like on Apollo. Search understands shortcuts like `s1`, `id7`, `aaa` or `fco`, and **Share link** copies a link to exactly what you're looking at. Tap one to flip it over, or choose it as the objekt that shows on that member's cards.
 - **Print objekts:** pick up to 9 objekts from any group and print them on A4, fronts on page 1 and backs on page 2, ready to print double-sided and cut out.
+- **Make your own objekt:** upload any picture, pick a name, number, colour and group style, then flip it, print it or download it. Pictures stay on your own device.
 - **Light and dark mode:** follows your device, or switch with the button at the top.
 - **Export:** save your ranking or tier list as an image sized for Instagram stories, Instagram posts, square posts or X.
 
