@@ -104,6 +104,21 @@ function toRow(m, tokenId) {
   };
 }
 
+const SWEEP = BigInt(process.env.SWEEP_RADIUS || 120);
+
+// which of these collection ids the catalogue doesn't have yet
+async function unknownCollections(ids) {
+  const out = new Set(ids);
+  for (let i = 0; i < ids.length; i += 40) {
+    const part = ids.slice(i, i + 40);
+    const list = part.map((x) => `"${String(x).replace(/["\\]/g, "")}"`).join(",");
+    const r = await supabase(`collections?select=collection_id&collection_id=in.(${encodeURIComponent(list)})`);
+    if (!r.ok) return new Set(); // if the check fails, skip sweeping this run
+    for (const c of await r.json()) out.delete(c.collection_id);
+  }
+  return out;
+}
+
 // walk token ids downward from `start` (inclusive) to `stop` (exclusive) until the deadline
 async function walk(start, stop, deadline, onRow, step = 1n) {
   let id = start, checked = 0;
@@ -142,8 +157,9 @@ export async function refresh(budgetMs = 50_000) {
     const existing = Object.fromEntries((await loadObjekts()).map((r) => [r.member.toLowerCase(), r]));
     const found = {};
     const collections = {};
+    const seeds = []; // first copy seen this run of each collection: a possible new find
     const keep = (row) => {
-      if (!collections[row.collectionId]) collections[row.collectionId] = row;
+      if (!collections[row.collectionId]) { collections[row.collectionId] = row; seeds.push(row); }
       if (SKIP_CLASSES.has(row.class)) return;
       const key = row.member.toLowerCase();
       const best = found[key] || existing[key];
@@ -170,9 +186,29 @@ export async function refresh(budgetMs = 50_000) {
       pass = (pass + 1) % Number(STRIDE);
       backfill = newest - BigInt(pass) + 1n;
     }
-    if (Date.now() < deadline && backfill > 1n) {
-      p2 = await walk(backfill - 1n, 0n, deadline, keep, STRIDE);
+    const sweepTime = Math.min(15_000, budgetMs * 0.3);
+    if (Date.now() < deadline - sweepTime && backfill > 1n) {
+      p2 = await walk(backfill - 1n, 0n, deadline - sweepTime, keep, STRIDE);
       backfill = p2.lowest;
+    }
+
+    // 3. neighbour sweep: copies of one release are minted around the same time, so when this run
+    // finds a collection the catalogue doesn't have yet, check every token close to it. That finds
+    // the other members' versions of rare objekts (events, specials, units) far sooner than the
+    // 1-in-STRIDE backfill would. Uses only COSMO's free metadata, never the Alchemy quota.
+    let p3 = { checked: 0, sweeps: 0 };
+    const fresh = await unknownCollections(seeds.map((r) => r.collectionId)).catch(() => new Set());
+    const done = [];
+    // rare classes first: the common First/Basic sets turn up on their own anyway
+    const common = (r) => (r.class === "First" || r.class === "Basic" ? 1 : 0);
+    for (const row of [...seeds].sort((a, b) => common(a) - common(b))) {
+      if (Date.now() >= deadline - 2_000 || p3.sweeps >= 4) break;
+      if (!fresh.has(row.collectionId)) continue;
+      const t = BigInt(row.tokenId);
+      if (done.some((d) => (t > d ? t - d : d - t) < SWEEP)) continue; // already swept near here
+      done.push(t);
+      const r = await walk(t + SWEEP, t - SWEEP - 1n > 0n ? t - SWEEP - 1n : 0n, deadline - 1_000, keep);
+      p3.checked += r.checked; p3.sweeps++;
     }
 
     const rows = Object.values(found).map((d) => ({ member: d.member, token_id: Number(d.tokenId), data: d, updated_at: new Date().toISOString() }));
@@ -216,7 +252,7 @@ export async function refresh(budgetMs = 50_000) {
         running_until: new Date(0).toISOString(),
       }),
     });
-    return { updated: rows.map((r) => r.member), newCollections: coll.length, checked: p1.checked + p2.checked, scannedBackTo: backfill.toString(), pass, stillMissing: missing(), ms: Date.now() - started };
+    return { updated: rows.map((r) => r.member), newCollections: coll.length, checked: p1.checked + p2.checked + p3.checked, sweeps: p3.sweeps, scannedBackTo: backfill.toString(), pass, stillMissing: missing(), ms: Date.now() - started };
   } catch (e) {
     await supabase("scan_state?id=eq.1", { method: "PATCH", body: JSON.stringify({ running_until: new Date(0).toISOString() }) });
     throw e;
