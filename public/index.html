@@ -107,7 +107,7 @@ nav.top .container{display:flex;align-items:center;gap:14px;height:56px;font-siz
 
 .battle{row-gap:2px}.see{grid-row:2;font-size:13px;color:var(--cosmoT);font-weight:600;padding:8px 0;text-align:left}.see:hover{text-decoration:underline}
 .mc{display:block;text-align:left;padding:0}.mc .ob{transition:transform .2s ease-out,box-shadow .2s}@media (hover:hover){.mc:hover .ob{transform:translateY(-2px);box-shadow:0 10px 24px rgb(0 0 0/.3)}}.mc .cap{display:block}
-#od{z-index:60}.odbox{width:min(520px,100%)}
+#od{z-index:60}.odbox .mh{gap:8px;flex-wrap:wrap}.odacts{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}#odClose{order:3}.odbox{width:min(520px,100%)}
 .scene{position:relative;width:min(340px,68vw,calc((100svh - 330px)*.647));aspect-ratio:5.5/8.5;margin:8px auto 0;perspective:1600px;container-type:inline-size;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
 .scene:focus-visible{outline:2px solid var(--ring);outline-offset:6px;border-radius:5.45cqi}
 .face{position:absolute;inset:0;border-radius:5.45cqi;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;background:var(--sec);box-shadow:0 20px 50px rgb(0 0 0/.35)}
@@ -118,7 +118,7 @@ nav.top .container{display:flex;align-items:center;gap:14px;height:56px;font-siz
 .bk{position:absolute;inset:0;background:#fff;color:var(--fg);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1;white-space:nowrap}
 .bk p{margin:0;position:absolute}.bk-panel{position:absolute;top:9.049cqi;left:0;height:136.473cqi;width:90.859cqi;border-radius:0 2.77cqi 2.77cqi 0;background:var(--bg)}
 .bk-wm{position:absolute}.bk-rule{position:absolute;left:5.448cqi;height:.222cqi;width:70.914cqi;background:currentColor}
-.bk-l{left:5.078cqi;font-size:3.832cqi}.bk-v{left:4.524cqi;font-size:11.357cqi;font-weight:500}.bk-o{-webkit-text-fill-color:transparent;-webkit-text-stroke:.203cqi currentColor;margin-left:.22em}
+.bk-l{left:5.078cqi;font-size:3.832cqi}.bk-v{left:4.524cqi;font-size:11.357cqi;font-weight:500;max-width:76cqi;overflow:hidden}.bk-o{-webkit-text-fill-color:transparent;-webkit-text-stroke:.203cqi currentColor;margin-left:.22em}
 .bk-vl{position:absolute;top:94.044cqi;left:47.23cqi;height:29.077cqi;width:.222cqi;background:currentColor}.bk-qr{position:absolute;top:94.266cqi;left:47.452cqi;height:28.633cqi;width:28.91cqi;background:#fff}
 .bk-c{top:137.292cqi;left:5.079cqi;font-size:3.047cqi;letter-spacing:.02em}.bk-side{top:13.481cqi;left:88.004cqi;transform-origin:top left;transform:rotate(90deg);font-size:5.079cqi;font-weight:700}
 .bk-wm2{top:129.363cqi;left:87.211cqi;height:3.94cqi;width:11.08cqi;transform-origin:top left;transform:rotate(90deg)}
@@ -160,7 +160,7 @@ kbd{font:600 11px "JetBrains Mono",monospace;border:1px solid var(--bd);border-b
 <div id="rkSetup" class="hero">
  <div class="ph"><div><h1 id="rkTitle">idntt bias ranker</h1><p>Two objekts at a time — pick the one you like more. <kbd>←</kbd> <kbd>→</kbd> to pick, <kbd>T</kbd> for a tie, <kbd>Z</kbd> to undo. Tap a member's objekt to see all their objekts.</p></div>
  <div class="row"><span class="mf sm" id="poolInfo"></span><button class="btn cosmo" id="startBtn">Start ranking</button></div></div>
- <div class="row" style="justify-content:space-between"><div class="seg" id="modes"></div></div>
+ <div id="modes" hidden></div>
  <div class="row" id="collPick" hidden><select id="cSeason" aria-label="Season"></select><select id="cNo" aria-label="Collection"></select></div>
  <div class="pools" id="pools"></div>
  <div class="ogrid" id="setupGrid"></div>
@@ -245,19 +245,25 @@ kbd{font:600 11px "JetBrains Mono",monospace;border:1px solid var(--bd);border-b
 
 <section class="view" id="v-objekts"><div class="container">
 <style>
-.filters{gap:8px;margin-bottom:10px}.filters select,.filters input{min-width:0;flex:1 1 140px;max-width:220px}
-.bc{position:relative;display:block;text-align:left;padding:0}.bc .cap{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font-size:12px;color:var(--mf)}.bc .cap b{color:var(--fg);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pk{position:absolute;top:6px;left:6px;z-index:2;width:30px;height:30px;border-radius:999px;background:rgb(0 0 0/.65);color:#fff;font-size:18px;line-height:30px;text-align:center;border:1.5px solid rgb(255 255 255/.7)}
+.filters{gap:8px;margin-bottom:10px}.sortw{position:relative}#sortBtn{min-width:150px;justify-content:space-between}#sortBtn span{color:var(--mf)}
+.smenu{position:absolute;z-index:30;top:46px;left:0;width:230px;padding:6px;border-radius:12px;background:var(--pop);border:1px solid var(--bd);box-shadow:0 16px 40px rgb(0 0 0/.35)}
+.smenu button{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:8px}.smenu button:hover,.smenu button:focus-visible{background:var(--muted)}.smenu b{font-size:14px;font-weight:700}.smenu small{grid-column:1;color:var(--mf);font-size:12px}.smenu i{grid-row:1/3;grid-column:2;width:7px;height:7px;border-radius:9px;background:var(--cosmo)}
+@media(max-width:520px){.smenu{left:auto;right:0}}.tog{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--in);border-radius:8px;font-size:14px;cursor:pointer;white-space:nowrap}.tog input{width:18px;height:18px;accent-color:var(--cosmo)}
+html.noband .ob .band,html.noband .face .band{display:none}.filters select,.filters input{min-width:0;flex:1 1 140px;max-width:220px}
+.bc{position:relative;display:block;text-align:left;padding:0}.bc .cap{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font-size:12px;color:var(--mf)}.bc .cap b{color:var(--fg);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bc .cap span{flex:none;white-space:nowrap}.bc .cap b{flex:1;min-width:0}
+@media(max-width:600px){.bc .cap{flex-direction:column;gap:0}}
+.pk{position:absolute;top:7px;left:7px;z-index:2;width:30px;height:30px;padding:0;border-radius:999px;background:rgb(0 0 0/.6);color:#fff;border:1px solid rgb(255 255 255/.55);display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .15s,transform .15s}.pk svg{width:16px;height:16px;display:block}
+@media (hover:hover){.bc .pk{opacity:0;transform:scale(.9)}.bc:hover .pk,.bc .pk:focus-visible,.bc .pk.on{opacity:1;transform:none}}
 .pk.on{background:var(--cosmo);border-color:var(--cosmo)}
 .tray{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--pop);border:1px solid var(--bd);box-shadow:0 12px 40px rgb(0 0 0/.35);max-width:calc(100% - 24px)}
-.tray .th{display:flex;gap:4px;overflow-x:auto}.tray .th span{flex:none;width:24px}
+.tray .th{display:flex;gap:6px;overflow-x:auto;padding:2px}.tray .th>.obw{flex:none;width:34px}
 @media(max-width:520px){.tray .th{display:none}}
 </style>
 <div class="ph"><div><h1>Objekts</h1><p>Every objekt found on the Base chain so far. Tap one to flip it, or tap + to add it to a print sheet (up to 9, from any group).</p></div><span class="pill" id="objNote"></span></div>
-<div class="row filters"><select id="fMember" aria-label="Member"></select><select id="fSeason" aria-label="Season"></select><select id="fClass" aria-label="Class"></select><select id="fSort" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="no">Collection number</option></select><input type="text" id="fSearch" placeholder="Search, e.g. 105Z" aria-label="Search"></div>
+<div class="row filters"><select id="fMember" aria-label="Member"></select><select id="fSeason" aria-label="Season"></select><select id="fClass" aria-label="Class"></select><div class="sortw"><button class="btn" id="sortBtn" aria-haspopup="true" aria-expanded="false"></button><div class="smenu" id="sortMenu" role="menu" hidden></div></div><input type="text" id="fSearch" placeholder="Search: s1, id7, aaa, fco, 105Z…" aria-label="Search"><button class="btn" id="fClear" hidden>✕ Clear filters</button><button class="btn" id="fShare">Share link</button><label class="tog" id="bandTog"><input type="checkbox" id="bandOn" checked> idntt strip</label></div>
 <p class="sm mf" id="obCount" style="margin:0 0 12px"></p>
 <div class="ogrid" id="og"></div>
-<div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="obMore" hidden>Show more</button></div>
+<div id="obEnd" style="height:1px"></div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="obMore" hidden>Show more</button></div>
 </div></section>
 <div class="tray" id="tray" hidden><div class="th" id="trayTh"></div><span class="sm" id="trayN"></span><button class="btn" id="trayClear">Clear</button><button class="btn cosmo" id="trayPrint">Print</button></div>
 
@@ -281,13 +287,13 @@ footer.site b{color:var(--fg);font-weight:600}
 .prev img{max-width:100%;max-height:50vh;border-radius:6px;box-shadow:0 8px 28px rgb(0 0 0/.35)}
 </style>
 <div class="modal" id="mm" role="dialog" aria-modal="true" aria-labelledby="mmT"><div class="mbox" style="width:min(980px,100%)"><div class="mh"><h2 id="mmT"></h2><button class="btn ghost" id="mmClose" aria-label="Close">✕</button></div><p class="sm mf" id="mmSub" style="margin:4px 0 0"></p><div class="mgrid" id="mmGrid"></div></div></div>
-<div class="modal" id="od" role="dialog" aria-modal="true" aria-label="Objekt"><div class="mbox odbox"><div class="mh"><button class="btn ghost" id="odBack">← Back</button><button class="btn" id="odPrint" style="margin-left:auto"></button><button class="btn" id="odUse" style="margin-right:6px"></button><button class="btn ghost" id="odClose" aria-label="Close">✕</button></div>
+<div class="modal" id="od" role="dialog" aria-modal="true" aria-label="Objekt"><div class="mbox odbox"><div class="mh"><button class="btn ghost" id="odBack">← Back</button><div class="odacts"><button class="btn" id="odPrint"></button><button class="btn" id="odUse"></button></div><button class="btn ghost" id="odClose" aria-label="Close">✕</button></div>
 <div class="scene" id="scene" tabindex="0" role="button" aria-label="Flip objekt"><div class="face" id="fFront"></div><div class="face" id="fBack"></div></div>
 <p class="sm mf" style="text-align:center;margin:10px 0 14px">Drag to turn · tap to flip</p><div class="meta" id="odMeta"></div></div></div>
 <div class="modal" id="cmp" role="dialog" aria-modal="true" aria-labelledby="cmpT"><div class="mbox" style="width:min(760px,100%)"><div class="mh"><h2 id="cmpT">You vs your friend</h2><button class="btn ghost" id="cmpClose" aria-label="Close">✕</button></div><div id="cmpBody"></div></div></div>
 <div class="modal" id="pd" role="dialog" aria-modal="true" aria-labelledby="pdT"><div class="mbox" style="width:min(560px,100%)"><div class="mh"><h2 id="pdT">Print objekts</h2><button class="btn ghost" id="pdClose" aria-label="Close">✕</button></div>
 <p class="sm mf" style="margin:8px 0 14px">Prints on A4: fronts on page 1, backs on page 2, lined up for double-sided printing. Cut along the dashed lines.</p>
-<label class="row" style="gap:10px;margin-bottom:10px;cursor:pointer"><input type="checkbox" id="pdStrip" checked style="width:20px;height:20px"> <span>Show the vertical strip</span></label>
+<label class="row" style="gap:10px;margin-bottom:10px;cursor:pointer"><input type="checkbox" id="pdStrip" checked style="width:20px;height:20px"> <span>Show the vertical strip on idntt objekts</span></label>
 <div class="facts"><div>In the print window: paper <b>A4</b>, scale <b>100% / Actual size</b>, margins <b>None</b>, and <b>Print on both sides → flip on long edge</b>.</div></div>
 <div class="row"><button class="btn cosmo" id="pdGo">Print</button><span class="sm mf" id="pdMsg"></span></div></div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="mbox">
@@ -315,7 +321,8 @@ const ALLBY=Object.fromEntries(Object.values(GROUPS).flatMap(g=>g.members.map(m=
 const numL=m=>GROUPS[m.g].num(m);
 const LS0=k=>{try{return JSON.parse(localStorage.getItem("idntt."+k))}catch{return null}};
 const FRIEND_IN=(()=>{try{const c=new URLSearchParams(location.search).get("c");const m=/^(idntt|tripleS|artms)\.([0-9a-z]{2,36})$/.exec(c||"");if(!m)return null;const mem=GROUPS[m[1]].members;const order=[...m[2]].map(ch=>mem[parseInt(ch,36)]?.id);if(order.some(x=>!x)||new Set(order).size!==order.length)return null;history.replaceState(null,"",location.pathname+location.hash);return {g:m[1],order}}catch{return null}})();
-let G=FRIEND_IN?.g||(GROUPS[LS0("group")]?LS0("group"):"idntt"),M=GROUPS[G].members,BY=Object.fromEntries(M.map(m=>[m.id,m]));
+const URLG=(()=>{try{return new URLSearchParams(location.search).get("g")}catch{return null}})();
+let G=FRIEND_IN?.g||(GROUPS[URLG]?URLG:GROUPS[LS0("group")]?LS0("group"):"idntt"),M=GROUPS[G].members,BY=Object.fromEntries(M.map(m=>[m.id,m]));
 
 const IMG={},INFO={};
 const prox=(u,w)=>"/api/img?w="+w+"&u="+encodeURIComponent(u);
@@ -371,7 +378,7 @@ const newSort=ids=>{const a=[...ids];for(let i=a.length-1;i>0;i--){const j=Math.
 const pair=S=>S.tb?S.tb:[S.a[0],S.b[0]];
 const poolIds=()=>(POOLS.find(p=>p[0]===R.pool)||POOLS[0])[2]();
 const unitKeys=()=>GROUPS[G].units.map(u=>"u:"+u[0]).filter(k=>unitCard(k).members.length);
-const renderSetup=()=>{const g=GROUPS[G],isC=R.mode==="coll",isU=R.mode==="units";$("rkTitle").textContent=`${g.name} bias ranker`;$("modes").innerHTML=[["members","Members"],["units","Units"],["coll","One collection"]].map(([k,n])=>`<button data-mode="${k}" class="${(R.mode||"members")===k?"on":""}">${n}</button>`).join("");$("pools").hidden=isC||isU;$("collPick").hidden=!isC;
+const renderSetup=()=>{const g=GROUPS[G];R.mode="members";const isC=false,isU=false;$("rkTitle").textContent=`${g.name} bias ranker`;$("modes").innerHTML=[["members","Members"],["units","Units"],["coll","One collection"]].map(([k,n])=>`<button data-mode="${k}" class="${(R.mode||"members")===k?"on":""}">${n}</button>`).join("");$("pools").hidden=isC||isU;$("collPick").hidden=!isC;
  if(isC){$("setupGrid").innerHTML="";loadSeasons();return}
  if(isU){const ks=unitKeys();$("poolInfo").textContent=ks.length>1?`${ks.length} units · up to ${maxCmp(ks.length)} picks`:"This group only has one unit.";$("setupGrid").innerHTML=ks.map(k=>gi(k)).join("");return}
  const ids=poolIds();$("pools").innerHTML=POOLS.map(p=>`<button data-p="${p[0]}" class="${p[0]===R.pool?"on":""}">${esc(p[1])} <span>${p[2]().length}</span></button>`).join("");$("poolInfo").textContent=`${ids.length} members · up to ${maxCmp(ids.length)} picks`;$("setupGrid").innerHTML=M.map(m=>gi(m.id,0,!ids.includes(m.id))).join("")};
@@ -403,7 +410,7 @@ $("undoBtn").onclick=undo;$("undoRes").onclick=undo;
 const resetRank=()=>{R.sort=null;R.undo=[];R.sent=false;saveR();renderRank()};
 $("resetBtn").onclick=()=>{if($("resetBtn").dataset.arm){delete $("resetBtn").dataset.arm;$("resetBtn").textContent="Reset";resetRank()}else{$("resetBtn").dataset.arm=1;$("resetBtn").textContent="Tap again to reset";setTimeout(()=>{delete $("resetBtn").dataset.arm;$("resetBtn").textContent="Reset"},3000)}};
 $("again").onclick=resetRank;
-$("startBtn").onclick=async()=>{if(R.mode==="coll"){const se=$("cSeason").value,no=$("cNo").value;if(!se||!no)return;$("startBtn").disabled=true;try{const j=await (await fetch(`/api/collections?artist=${G}&season=${encodeURIComponent(se)}&no=${encodeURIComponent(no)}`)).json();const items={};for(const c of j.collections||[]){if(BY[c.member])items[c.collectionId]={...c,label:c.collectionNo}}const keys=Object.keys(items);if(keys.length<2){$("poolInfo").textContent="Not enough members have this objekt yet.";return}R.sort=newSort(keys);R.sort.items=items;R.sort.title=`${se} ${no}`}finally{$("startBtn").disabled=false}}else if(R.mode==="units"){const ks=unitKeys();if(ks.length<2)return;R.sort=newSort(ks);R.sort.kind="units"}else{R.sort=newSort(poolIds())}R.undo=[];R.sent=false;saveR();renderRank();scrollTo(0,0)};
+$("startBtn").onclick=async()=>{if(false){const se=$("cSeason").value,no=$("cNo").value;if(!se||!no)return;$("startBtn").disabled=true;try{const j=await (await fetch(`/api/collections?artist=${G}&season=${encodeURIComponent(se)}&no=${encodeURIComponent(no)}`)).json();const items={};for(const c of j.collections||[]){if(BY[c.member])items[c.collectionId]={...c,label:c.collectionNo}}const keys=Object.keys(items);if(keys.length<2){$("poolInfo").textContent="Not enough members have this objekt yet.";return}R.sort=newSort(keys);R.sort.items=items;R.sort.title=`${se} ${no}`}finally{$("startBtn").disabled=false}}else if(R.mode==="units"){const ks=unitKeys();if(ks.length<2)return;R.sort=newSort(ks);R.sort.kind="units"}else{R.sort=newSort(poolIds())}R.undo=[];R.sent=false;saveR();renderRank();scrollTo(0,0)};
 addEventListener("keydown",e=>{if(location.hash.slice(1)&&location.hash!=="#rank"||e.target.matches("input,select,textarea")||document.querySelector(".modal.on"))return;if(e.key==="ArrowLeft")pick(0);else if(e.key==="ArrowRight")pick(1);else if(e.key==="ArrowUp"||e.key==="ArrowDown"||e.key==="t")pick(2);else if(e.key==="z"||e.key==="Backspace")undo()});
 renderRank();
 
@@ -501,36 +508,74 @@ loadRanks();setInterval(()=>{if(!document.hidden)loadRanks()},30000);
 
 /* ---------- objekts from the Base chain ---------- */
 const OBJ="0xfff1b07ea8439d571c35dd36e942c66e3f63f56c";
+const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 let BROWSE={},BLIST=[],BSHOW=60,PRINT=LS0("print")||[];
 const renderO=()=>{if(location.hash==="#objekts"||BROWSE[G])loadBrowse()};
-const loadBrowse=async()=>{if(!BROWSE[G]){$("obCount").textContent="Loading objekts…";$("og").innerHTML="";try{const j=await (await fetch("/api/collections?artist="+G)).json();BROWSE[G]=(j.collections||[]).filter(c=>BY[c.member]&&/^https:\/\//.test(c.image)).map(c=>({...c,label:c.collectionNo}))}catch{$("obCount").textContent="Couldn't load objekts right now.";return}}fillFilters();renderBrowse()};
+const loadBrowse=async()=>{if(!BROWSE[G]){$("obCount").textContent="Loading objekts…";$("og").innerHTML="";try{const j=await (await fetch("/api/collections?artist="+G)).json();BROWSE[G]=(j.collections||[]).filter(c=>BY[c.member]&&/^https:\/\//.test(c.image)).map(c=>({...c,label:c.collectionNo}))}catch{$("obCount").textContent="Couldn't load objekts right now.";return}}fillFilters();if(URLF&&(!URLF.g||URLF.g===G)){[["member","fMember"],["season","fSeason"],["class","fClass"]].forEach(([k,id])=>{if(URLF[k])$(id).value=URLF[k]});$("fSearch").value=URLF.q;if(SORTFN[URLF.sort]){SORT=URLF.sort;paintSort()}URLF=null}renderBrowse()};
 const fillFilters=()=>{const L=BROWSE[G]||[];const keep=(id,html)=>{const v=$(id).value;$(id).innerHTML=html;if([...$(id).options].some(o=>o.value===v))$(id).value=v};
  keep("fMember",`<option value="">All members</option>`+M.map(m=>`<option value="${m.id}">${esc(m.id)}</option>`).join(""));
  keep("fSeason",`<option value="">All seasons</option>`+[...new Set(L.map(c=>c.season))].sort((a,b)=>seasonKey(b)-seasonKey(a)).map(s=>`<option>${esc(s)}</option>`).join(""));
  keep("fClass",`<option value="">All classes</option>`+[...new Set(L.map(c=>c.class))].sort().map(s=>`<option>${esc(s)}</option>`).join(""))};
 const noNum=s=>parseInt(s)||0;
-const renderBrowse=()=>{const L=BROWSE[G]||[],mm=$("fMember").value,se=$("fSeason").value,cl=$("fClass").value,q=$("fSearch").value.trim().toLowerCase(),so=$("fSort").value;
- BLIST=L.filter(c=>(!mm||c.member===mm)&&(!se||c.season===se)&&(!cl||c.class===cl)&&(!q||`${c.member} ${c.season} ${c.collectionNo} ${c.class}`.toLowerCase().includes(q)));
- const cmp=(a,b)=>seasonKey(b.season)-seasonKey(a.season)||noNum(b.collectionNo)-noNum(a.collectionNo)||a.member.localeCompare(b.member);
- BLIST.sort(so==="no"?(a,b)=>noNum(a.collectionNo)-noNum(b.collectionNo)||seasonKey(b.season)-seasonKey(a.season):so==="old"?(a,b)=>-cmp(a,b):cmp);
+const SORTS=[["new","Newest","newest releases first"],["old","Oldest","first released"],["lo","Lowest No.","collection 101 →"],["hi","Highest No.","collection 999 →"],["first","First Member","debut order →"],["last","Last Member","reverse order →"]];
+let SORT=SORTS.some(s=>s[0]===LS0("sort"))?LS0("sort"):"new";
+const mno=c=>BY[c.member]?.no||99;
+const SORTFN={new:(a,b)=>seasonKey(b.season)-seasonKey(a.season)||noNum(b.collectionNo)-noNum(a.collectionNo)||mno(a)-mno(b),
+ old:(a,b)=>seasonKey(a.season)-seasonKey(b.season)||noNum(a.collectionNo)-noNum(b.collectionNo)||mno(a)-mno(b),
+ lo:(a,b)=>noNum(a.collectionNo)-noNum(b.collectionNo)||seasonKey(b.season)-seasonKey(a.season)||mno(a)-mno(b),
+ hi:(a,b)=>noNum(b.collectionNo)-noNum(a.collectionNo)||seasonKey(b.season)-seasonKey(a.season)||mno(a)-mno(b),
+ first:(a,b)=>mno(a)-mno(b)||seasonKey(b.season)-seasonKey(a.season)||noNum(b.collectionNo)-noNum(a.collectionNo),
+ last:(a,b)=>mno(b)-mno(a)||seasonKey(b.season)-seasonKey(a.season)||noNum(b.collectionNo)-noNum(a.collectionNo)};
+const paintSort=()=>{$("sortBtn").innerHTML=`${esc(SORTS.find(s=>s[0]===SORT)[1])} <span>▾</span>`;$("sortMenu").innerHTML=SORTS.map(([k,n,d])=>`<button role="menuitem" data-s="${k}"><b>${n}</b><small>${d}</small>${k===SORT?"<i></i>":""}</button>`).join("")};
+const closeSort=()=>{$("sortMenu").hidden=true;$("sortBtn").setAttribute("aria-expanded","false")};
+$("sortBtn").onclick=e=>{e.stopPropagation();const o=$("sortMenu").hidden;$("sortMenu").hidden=!o;$("sortBtn").setAttribute("aria-expanded",String(o));if(o)$("sortMenu").querySelector("button")?.focus()};
+$("sortMenu").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;SORT=b.dataset.s;LS.set("sort",SORT);paintSort();closeSort();BSHOW=60;renderBrowse();$("sortBtn").focus()};
+document.addEventListener("click",e=>{if(!e.target.closest(".sortw"))closeSort()});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeSort()});
+paintSort();
+const CLASS_ALIAS={fco:"First",sco:"Special",dco:"Double",wco:"Welcome",zco:"Zero",pco:"Premier",bco:"Basic",eco:"Event",mco:"Motion",uco:"Unit"};
+const UNIT_ALIAS={oec:"oec",oddeyecircle:"oec","odd eye circle":"oec",aaa:"aaa",acidangel:"aaa","acid angel":"aaa","acid angel from asia":"aaa",kre:"kre","krystal eyes":"kre",krystaleyes:"kre","acid eyes":"acid-eyes",acideyes:"acid-eyes",lovelution:"lovelution",evolution:"evolution",nxt:"nxt",aria:"aria",glow:"glow",vv:"vv","visionary vision":"vv",hatch:"hatchi",hatchi:"hatchi",jp:"hatchi","∞":"hatchi",alphie:"alphie",moon:"moon",sun:"sun",neptune:"neptune",zenith:"zenith",unevermet:"unevermet",yesweare:"yesweare",itsnotover:"itsnotover","find id":"find-id",findid:"find-id"};
+const NICK={soda:"DaHyun"};
+const unitMembers=k=>{for(const g of Object.values(GROUPS)){const u=g.units.find(x=>x[0]===k);if(u)return u[2]?u[2].split(" "):g.members.filter(m=>m.u===u[1]).map(m=>m.id)}return []};
+// one search word: a member shortcut (s1, id7, hj, soda), unit, class shortcut (fco) or plain text
+const matcher=raw=>{const t=raw.toLowerCase();const mem=Object.values(ALLBY).find(m=>numL(m).toLowerCase()===t||m.id.toLowerCase()===t)||ALLBY[NICK[t]];if(mem)return c=>c.member===mem.id;
+ if(UNIT_ALIAS[t]){const set=new Set(unitMembers(UNIT_ALIAS[t]));return c=>set.has(c.member)}if(CLASS_ALIAS[t])return c=>c.class===CLASS_ALIAS[t];
+ if(/^\d{1,3}[a-z]?$/.test(t))return c=>String(c.collectionNo).toLowerCase().startsWith(t);return c=>`${c.member} ${c.season} ${c.collectionNo} ${c.class}`.toLowerCase().includes(t)};
+const searchFn=q=>{let s=q.toLowerCase().trim();const tests=[];for(const k of Object.keys(UNIT_ALIAS).filter(k=>k.includes(" ")).sort((a,b)=>b.length-a.length))if(s.includes(k)){tests.push(matcher(k));s=s.replace(k," ")}s.split(/\s+/).filter(Boolean).forEach(w=>tests.push(matcher(w)));return c=>tests.every(f=>f(c))};
+const renderBrowse=()=>{const L=BROWSE[G]||[],mm=$("fMember").value,se=$("fSeason").value,cl=$("fClass").value,q=$("fSearch").value.trim().toLowerCase(),sf=q?searchFn(q):null;
+ BLIST=L.filter(c=>(!mm||c.member===mm)&&(!se||c.season===se)&&(!cl||c.class===cl)&&(!q||sf(c)));
+ BLIST.sort(SORTFN[SORT]);$("fClear").hidden=!(mm||se||cl||q||SORT!=="new");
  $("objNote").textContent=`${L.length} objekts found so far`;$("obCount").textContent=L.length?`${BLIST.length} objekt${BLIST.length===1?"":"s"}`:"No objekts found yet — the site is still scanning the chain.";
- $("og").innerHTML=BLIST.slice(0,BSHOW).map((c,i)=>`<div class="bc"><button class="pk${inPrint(c)?" on":""}" data-pk="${i}" aria-label="Add to print sheet">${inPrint(c)?"✓":"+"}</button><button class="mc" data-bi="${i}" style="width:100%">${objCard(c)}</button><div class="cap"><b>${esc(c.member)}</b><span>${esc(c.collectionNo)} · ${esc(c.season)}</span></div></div>`).join("");
- $("obMore").hidden=BLIST.length<=BSHOW};
-["fMember","fSeason","fClass","fSort"].forEach(id=>$(id).addEventListener("change",()=>{BSHOW=60;renderBrowse()}));
+ const cell=(c,i)=>`<div class="bc"><button class="pk${inPrint(c)?" on":""}" data-pk="${i}" aria-label="Add to print sheet">${inPrint(c)?CHECK:PLUS}</button><button class="mc" data-bi="${i}" style="width:100%">${objCard(c)}</button><div class="cap"><b>${esc(c.member)}</b><span>${esc(c.collectionNo)} · ${esc(c.season)}</span></div></div>`;BCELL=cell;
+ $("og").innerHTML=BLIST.slice(0,BSHOW).map(cell).join("");
+ $("obMore").hidden=BLIST.length<=BSHOW||!!IO;saveFilterURL()};
+let BCELL=null,URLF=null;
+// read filters from a shared link: /?g=tripleS&member=SeoYeon&season=Ever01&class=First&q=…&sort=hi#objekts
+try{const u=new URLSearchParams(location.search);if(["member","season","class","q","sort","g"].some(k=>u.has(k)))URLF={g:u.get("g"),member:u.get("member")||"",season:u.get("season")||"",class:u.get("class")||"",q:u.get("q")||"",sort:u.get("sort")||""}}catch{}
+const filterURL=()=>{const u=new URLSearchParams();u.set("g",G);[["member","fMember"],["season","fSeason"],["class","fClass"],["q","fSearch"]].forEach(([k,id])=>{const v=$(id).value.trim();if(v)u.set(k,v)});if(SORT!=="new")u.set("sort",SORT);return `${location.origin}/?${u}#objekts`};
+const saveFilterURL=()=>{if(location.hash!=="#objekts")return;try{history.replaceState(null,"",filterURL().slice(location.origin.length))}catch{}};
+$("fShare").onclick=async()=>{const url=filterURL();try{if(navigator.share&&matchMedia("(pointer:coarse)").matches){await navigator.share({title:"objekt ranker",url});return}await navigator.clipboard.writeText(url);$("fShare").textContent="Link copied ✓"}catch{$("fShare").textContent="Copy failed"}setTimeout(()=>$("fShare").textContent="Share link",2000)};
+const moreBrowse=()=>{if(!BCELL||BSHOW>=BLIST.length)return;const from=BSHOW;BSHOW+=60;$("og").insertAdjacentHTML("beforeend",BLIST.slice(from,BSHOW).map((c,i)=>BCELL(c,from+i)).join(""))};
+const IO="IntersectionObserver" in window?new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&location.hash==="#objekts")moreBrowse()},{rootMargin:"800px"}):null;
+IO?.observe($("obEnd"));
+["fMember","fSeason","fClass"].forEach(id=>$(id).addEventListener("change",()=>{BSHOW=60;renderBrowse()}));
 $("fSearch").addEventListener("input",()=>{BSHOW=60;renderBrowse()});
-$("obMore").onclick=()=>{BSHOW+=60;renderBrowse()};
+$("fClear").onclick=()=>{["fMember","fSeason","fClass"].forEach(id=>$(id).value="");$("fSearch").value="";SORT="new";LS.set("sort",SORT);paintSort();BSHOW=60;renderBrowse()};
+$("obMore").onclick=()=>{moreBrowse();$("obMore").hidden=BSHOW>=BLIST.length};
 $("og").addEventListener("click",e=>{const p=e.target.closest("[data-pk]");if(p){togglePrint(BLIST[+p.dataset.pk]);return}const b=e.target.closest("[data-bi]");if(b)openObjekt(BLIST[+b.dataset.bi])});
 addEventListener("hashchange",()=>{if(location.hash==="#objekts")loadBrowse()});
 /* print sheet */
 const pkey=c=>c.collectionId||c.member+c.collectionNo;
 const inPrint=c=>PRINT.some(x=>pkey(x)===pkey(c));
-const savePrint=()=>{LS.set("print",PRINT);renderTray();if(BROWSE[G]&&location.hash==="#objekts")renderBrowse();if(OD)paintPrintBtn()};
+const savePrint=()=>{LS.set("print",PRINT);renderTray();
+const applyBand=()=>{const on=LS.get("band",true);document.documentElement.classList.toggle("noband",!on);$("bandOn").checked=on;$("pdStrip").checked=on};
+$("bandOn").onchange=e=>{LS.set("band",e.target.checked);applyBand()};applyBand();if(BROWSE[G]&&location.hash==="#objekts")renderBrowse();if(OD)paintPrintBtn()};
 const togglePrint=c=>{if(!c)return;if(inPrint(c))PRINT=PRINT.filter(x=>pkey(x)!==pkey(c));else if(PRINT.length>=9){$("trayN").textContent="9 max — remove one first";return}else PRINT.push({member:c.member,image:c.image,background:c.background,collectionNo:c.collectionNo,season:c.season,class:c.class,collectionId:c.collectionId,label:c.collectionNo});savePrint()};
 const renderTray=()=>{$("tray").hidden=!PRINT.length;$("trayTh").innerHTML=PRINT.map(c=>objCard(c)).join("");$("trayN").textContent=`${PRINT.length}/9`};
 $("trayClear").onclick=()=>{PRINT=[];savePrint()};
 $("trayPrint").onclick=()=>{$("pdMsg").textContent="";$("pd").classList.add("on")};
 $("pdClose").onclick=()=>$("pd").classList.remove("on");addEventListener("keydown",e=>{if(e.key==="Escape"){$("pd").classList.remove("on");$("cmp").classList.remove("on")}});$("pd").onclick=e=>{if(e.target===$("pd"))$("pd").classList.remove("on")};
-const frontCell=(c,strip)=>{const g=ALLBY[c.member]?.g,bg=c.background||"#888";const band=strip&&g==="idntt"?`<span class="band"><span style="background:${bg};color:${txt(bg)}"><b>${esc(c.member)}</b><em>${esc(c.collectionNo)}</em>${logoI(g)}</span></span>`:"";return `<div class="pc"><img src="${esc(prox(c.image,1200))}" class="${!strip&&g!=="idntt"?"crop":""}" alt="">${band}</div>`};
+const frontCell=(c,strip)=>{const g=ALLBY[c.member]?.g,bg=c.background||"#888";const band=strip&&g==="idntt"?`<span class="band"><span style="background:${bg};color:${txt(bg)}"><b>${esc(c.member)}</b><em>${esc(c.collectionNo)}</em>${logoI(g)}</span></span>`:"";return `<div class="pc"><img src="${esc(prox(c.image,1200))}" alt="">${band}</div>`};
 $("pdGo").onclick=async()=>{const strip=$("pdStrip").checked,S=[...PRINT];const slot=i=>S[i];
  const fronts=[...Array(9)].map((_,i)=>slot(i)?frontCell(slot(i),strip):`<div class="pc empty"></div>`).join("");
  const backs=[...Array(9)].map((_,i)=>{const r=Math.floor(i/3),k=i%3,c=slot(r*3+(2-k));return c?`<div class="pc">${backHTML(c)}</div>`:`<div class="pc empty"></div>`}).join("");
@@ -556,13 +601,16 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 
 /* objekt detail: drag to turn, tap to flip (after Apollo's FlippableObjekt) */
 const WORDMARK='<svg viewBox="0 0 45 16" fill="currentColor" style="width:100%;height:100%;display:block"><path d="M3.957.089H0v2.616h3.957V.089ZM3.897 3.481H.08v12.275h3.817V3.481ZM42.833 3.491V.379l-3.777.901v2.211h-3.102V.379l-3.777.901v2.211h-1.618v1.227a2.474 2.474 0 0 0-.239-.365c-.58-.73-1.595-1.1-3.016-1.1-1.056 0-2.007.216-2.826.641-.826.43-1.547 1.157-2.142 2.158a4.003 4.003 0 0 0-.042.072l.422-2.632H19.36l-2.2 11.124V0h-3.798v5.305a4.115 4.115 0 0 0-1.25-1.334c-.713-.478-1.596-.72-2.623-.72-1.028 0-1.956.242-2.682.718-.729.478-1.292 1.21-1.673 2.176-.371.942-.56 2.157-.56 3.61 0 1.454.19 2.595.562 3.505.382.934.94 1.633 1.657 2.077.712.44 1.585.663 2.595.663 1.083 0 2.001-.256 2.729-.762.505-.351.922-.816 1.245-1.389v1.912h7.4l1.197-6.052c.222-.844.486-1.529.784-2.035.33-.56.718-.957 1.154-1.183.445-.229.968-.345 1.555-.345.487 0 .862.058 1.115.173.213.096.34.238.398.445.068.246.06.595-.029 1.038l-1.574 7.96h3.788L30.8 7.42c.077-.39.116-.754.119-1.094h1.258v9.435h3.777V6.326h3.103v9.435h3.777V6.326h2.137V3.49h-2.138ZM13.07 11.768c-.185.51-.457.871-.834 1.103-.382.235-.863.354-1.43.354-.823 0-1.406-.258-1.782-.79-.394-.557-.594-1.499-.594-2.8 0-1.3.2-2.285.596-2.85.376-.537.952-.799 1.76-.799.577 0 1.06.122 1.436.362.367.235.65.614.839 1.127.2.543.3 1.27.3 2.16 0 .891-.098 1.597-.291 2.133Z"/></svg>';
+const MCTX=document.createElement("canvas").getContext("2d");
+// the biggest size (up to Apollo's 11.357cqi) at which the text still fits before the side text
+const fitBk=t=>{MCTX.font='500 100px "Helvetica Neue",Helvetica,Arial,sans-serif';const w=MCTX.measureText(String(t)).width||1;return Math.min(11.357,74*100/w).toFixed(3)};
 const hasClef=s=>{const m=/^([A-Za-z]+)(\d+)$/.exec(s||""),cyc=["Atom","Binary","Cream","Divine","Ever"];if(!m)return true;const i=cyc.indexOf(m[1]);if(i<0)return true;const n=+m[2];return n>2||(n===2&&i>=2)};
 const backHTML=c=>{const sm=/^(.*?)(\d+)$/.exec(c.season||"");const bg=c.background||"#888";const gk=ALLBY[c.member]?.g||"idntt";
  const top=gk==="idntt"?`<div class="bk-wm" style="top:14.22cqi;left:5.54cqi;height:4.399cqi;width:12.373cqi">${WORDMARK}</div>`:gk==="artms"?`<div class="logo-m" style="--lg:url(/logos/artms-wordmark.png);position:absolute;top:13.573cqi;left:4.894cqi;height:5.448cqi;width:31.117cqi"></div>`:hasClef(c.season)?`<div class="logo-m" style="--lg:url(/logos/triples-clef.png);position:absolute;top:13.573cqi;left:4.894cqi;height:15.605cqi;width:9.695cqi"></div>`:`<div class="logo-m" style="--lg:url(/logos/triples-cube.png);position:absolute;top:13.573cqi;left:4.894cqi;height:11.542cqi;width:10.157cqi"></div>`;
  const side=gk==="idntt"?`<div class="bk-wm bk-wm2">${WORDMARK}</div>`:gk==="artms"?`<div class="logo-m" style="--lg:url(/logos/artms-wordmark.png);position:absolute;top:117.36cqi;left:87.488cqi;height:4.127cqi;width:23.555cqi;transform-origin:top left;transform:rotate(90deg)"></div>`:`<p style="top:124.007cqi;left:88.004cqi;transform-origin:top left;transform:rotate(90deg);font-size:5.079cqi;font-weight:700;letter-spacing:.03em">tripleS</p>`;
  return `<div class="bk" style="--bg:${bg};--fg:${txt(bg)}"><div class="bk-panel"></div>${top}
-<div class="bk-rule" style="top:32.964cqi"></div><p class="bk-l" style="top:33.846cqi">${gk==="idntt"&&c.class==="Unit"?"UNIT":"NAME"}</p><p class="bk-v" style="top:39.215cqi">${esc(c.member)}</p>
-<div class="bk-rule" style="top:53.324cqi"></div><p class="bk-l" style="top:54.16cqi">${gk==="idntt"?"TYPE":"CLASS"}</p><p class="bk-v" style="top:59.252cqi">${esc(c.class||"")}</p>
+<div class="bk-rule" style="top:32.964cqi"></div><p class="bk-l" style="top:33.846cqi">${gk==="idntt"&&c.class==="Unit"?"UNIT":"NAME"}</p><p class="bk-v" style="top:39.215cqi;font-size:${fitBk(c.member)}cqi">${esc(c.member)}</p>
+<div class="bk-rule" style="top:53.324cqi"></div><p class="bk-l" style="top:54.16cqi">${gk==="idntt"?"TYPE":"CLASS"}</p><p class="bk-v" style="top:59.252cqi;font-size:${fitBk(c.class||"")}cqi">${esc(c.class||"")}</p>
 <div class="bk-rule" style="top:73.684cqi"></div><p class="bk-l" style="top:74.474cqi">SEASON</p><p class="bk-v" style="top:79.843cqi">${sm?`${esc(sm[1])}<span class="bk-o"${gk==="idntt"?"":` style="margin-left:0"`}>${esc(sm[2])}</span>`:esc(c.season||"")}</p>
 <div class="bk-rule" style="top:94.044cqi"></div><div class="bk-vl"></div><div class="bk-qr"></div><div class="bk-rule" style="top:122.899cqi"></div>
 <p class="bk-c">℗&amp;© MODHAUS. All Rights Reserved.</p><p class="bk-side">${esc(c.member)}</p>${side}</div>`};

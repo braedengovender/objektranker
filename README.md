@@ -4,12 +4,11 @@ A fan site for idntt, tripleS and ARTMS: rank your favourite members, make tier 
 
 ## What's on the site
 
-- **Bias ranker:** pick between two members at a time until you have your full ranking. You can tie, undo or start again. Ties come back at the end for a second look. Rank the whole group, just one unit, or the units against each other.
-- **Collection ranker:** pick a season and collection number, such as Autumn26 105Z, and rank every member's version of that objekt.
+- **Bias ranker:** pick between two members at a time until you have your full ranking. You can tie, undo or start again. Ties come back at the end for a second look. Rank the whole group or just one unit.
 - **Compare with a friend:** share a link to your ranking. When your friend finishes theirs, the site shows how in sync you are.
 - **Tier list:** drag members or whole units into tiers, and rename or recolour the tiers.
 - **Community:** a leaderboard built from everyone's rankings, plus a live feed of recent rankings with each person's country flag.
-- **Objekts:** browse every objekt found so far and filter by member, season or class, like on Apollo. Tap one to flip it over, or choose it as the objekt that shows on that member's cards.
+- **Objekts:** browse every objekt found so far and filter by member, season or class and sort them like on Apollo. Search understands shortcuts like `s1`, `id7`, `aaa` or `fco`, and **Share link** copies a link to exactly what you're looking at. Tap one to flip it over, or choose it as the objekt that shows on that member's cards.
 - **Print objekts:** pick up to 9 objekts from any group and print them on A4, fronts on page 1 and backs on page 2, ready to print double-sided and cut out.
 - **Light and dark mode:** follows your device, or switch with the button at the top.
 - **Export:** save your ranking or tier list as an image sized for Instagram stories, Instagram posts, square posts or X.
