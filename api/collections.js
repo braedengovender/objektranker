@@ -4,7 +4,8 @@ import { GROUPS, groupOf } from "./_members.js";
 const ALL = Object.values(GROUPS).flat();
 
 // Collections the scanner has seen: every one of a member (?member=JiWoon), or every
-// member's version of one collection (?artist=idntt&season=Autumn26&no=105Z).
+// member's version of one collection (?artist=idntt&season=Autumn26&no=105Z), or a whole
+// group's (?artist=tripleS) for the objekt browser.
 export default async function handler(req, res) {
   let filter;
   const member = ALL.find((m) => m.toLowerCase() === String(req.query.member || "").toLowerCase());
@@ -14,15 +15,23 @@ export default async function handler(req, res) {
     const artist = groupOf(req.query.artist);
     const season = String(req.query.season || "");
     const no = String(req.query.no || "");
-    if (!artist || !/^[A-Za-z]+\d+$/.test(season) || !/^\d+[A-Za-z]?$/.test(no)) {
-      return res.status(400).json({ error: "give a member, or an artist, season and collection number" });
+    if (!artist) return res.status(400).json({ error: "give a member or an artist" });
+    filter = `artist=eq.${artist}`;
+    if (season || no) {
+      if (!/^[A-Za-z]+\d+$/.test(season) || !/^\d+[A-Za-z]?$/.test(no)) return res.status(400).json({ error: "bad season or collection number" });
+      filter += `&season=eq.${season}&collection_no=eq.${no}`;
     }
-    filter = `artist=eq.${artist}&season=eq.${season}&collection_no=eq.${no}`;
   }
   try {
-    const r = await supabase(`collections?select=collection_id,member,season,collection_no,class,image,background&${filter}&limit=1000`);
-    if (!r.ok) throw new Error(`supabase ${r.status}`);
-    const rows = await r.json();
+    // Supabase returns at most 1,000 rows at a time, so read in pages
+    const rows = [];
+    for (let page = 0; page < 10; page++) {
+      const r = await supabase(`collections?select=collection_id,member,season,collection_no,class,image,background&${filter}&order=collection_id&limit=1000&offset=${page * 1000}`);
+      if (!r.ok) throw new Error(`supabase ${r.status}`);
+      const batch = await r.json();
+      rows.push(...batch);
+      if (batch.length < 1000) break;
+    }
     res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
     res.status(200).json({
       collections: rows.map((c) => ({ collectionId: c.collection_id, member: c.member, season: c.season, collectionNo: c.collection_no, class: c.class, image: c.image, background: c.background })),

@@ -4,30 +4,34 @@ A fan site for idntt, tripleS and ARTMS: rank your favourite members, make tier 
 
 ## What's on the site
 
-- **Bias ranker:** pick between two members at a time until you have your full ranking. You can tie, undo or start again. Ties come back at the end for a second look. Rank the whole group or just one unit.
+- **Bias ranker:** pick between two members at a time until you have your full ranking. You can tie, undo or start again. Ties come back at the end for a second look. Rank the whole group, just one unit, or the units against each other.
 - **Collection ranker:** pick a season and collection number, such as Autumn26 105Z, and rank every member's version of that objekt.
 - **Compare with a friend:** share a link to your ranking. When your friend finishes theirs, the site shows how in sync you are.
-- **Tier list:** drag members into tiers and rename or recolour them.
+- **Tier list:** drag members or whole units into tiers, and rename or recolour the tiers.
 - **Community:** a leaderboard built from everyone's rankings, plus a live feed of recent rankings with each person's country flag.
-- **Objekts:** tap any member's objekt to see all their objekts, then tap one to flip it over like on Apollo. You can choose which objekt shows on that member's cards.
+- **Objekts:** browse every objekt found so far and filter by member, season or class, like on Apollo. Tap one to flip it over, or choose it as the objekt that shows on that member's cards.
+- **Print objekts:** pick up to 9 objekts from any group and print them on A4, fronts on page 1 and backs on page 2, ready to print double-sided and cut out.
+- **Light and dark mode:** follows your device, or switch with the button at the top.
 - **Export:** save your ranking or tier list as an image sized for Instagram stories, Instagram posts, square posts or X.
 
 ## Where the objekts come from
 
-Objekts are digital photocards stored on the Base blockchain. The site reads them itself, the same way Apollo does. Every 30 minutes it checks for new ones and saves them, so member pages fill up over the first few days and stay up to date after that.
+Objekts are digital photocards stored on the Base blockchain. The site reads them itself, the same way Apollo does. Every 5 minutes it checks for new ones and saves them, so member pages fill up over the first few days and stay up to date after that.
 
 ## What runs it (all free)
+
+- **Vercel Analytics** counts visitors.
 
 - **Vercel** hosts the site.
 - **Supabase** stores the rankings and the objekt list.
 - **Alchemy** connects the site to the blockchain.
-- **GitHub** holds the files and runs the 30-minute check.
+- **GitHub** holds the files and runs the 5-minute check.
 
 ## Making changes
 
 Edit or upload files in the GitHub repo. Vercel updates the live site by itself about two minutes later.
 
-To check for new objekts straight away instead of waiting, open `your-site.vercel.app/api/refresh`.
+To check for new objekts straight away instead of waiting, open `objektranker.vercel.app/api/refresh`.
 
 ## Settings kept in Vercel
 
