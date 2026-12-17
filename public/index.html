@@ -230,7 +230,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const lum=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return .299*r+.587*g+.114*b};
 const txt=h=>lum(h)>150?"#111":"#fff";
 const pad=n=>String(n).padStart(2,"0");
-const ob=(id,rk,big)=>{const m=BY[id];const art=IMG[id]?`<img src="${esc(big?IMG[id].full:IMG[id].thumb)}" alt="" draggable="false" loading="lazy">`:`<span class="art"></span><span class="no">${pad(m.no)}</span><span class="wm">idntt</span>`;const badge=rk?`<span class="rk${rk<=3?" top":""}">${rk}</span>`:"";return `<span class="obw"><span class="ob" style="--c:${m.c};--t:${txt(m.c)}">${art}<span class="band"><span><b>${esc(m.id)}</b><em>No.${pad(m.no)}</em><i>idntt</i></span></span>${badge}</span></span>`};
+const ob=(id,rk,big)=>{const m=BY[id];const art=IMG[id]?`<img src="${esc(big?IMG[id].mid:IMG[id].thumb)}" data-f="${esc(big?IMG[id].dMid:IMG[id].dThumb)}" alt="" draggable="false" decoding="async"${big?"":` loading="lazy"`}>`:`<span class="art"></span><span class="no">${pad(m.no)}</span><span class="wm">idntt</span>`;const badge=rk?`<span class="rk${rk<=3?" top":""}">${rk}</span>`:"";return `<span class="obw"><span class="ob" style="--c:${m.c};--t:${txt(m.c)}">${art}<span class="band"><span><b>${esc(m.id)}</b><em>No.${pad(m.no)}</em><i>idntt</i></span></span>${badge}</span></span>`};
 const gi=(id,rk,off,big)=>`<div class="gi${off?" off":""}"><span class="lift" style="display:block;--c:${BY[id].c}">${ob(id,rk,big)}</span><div class="cap"><b>${esc(id)}</b><span>${pad(BY[id].no)}</span></div></div>`;
 const LS={get(k,d){try{const v=localStorage.getItem("idntt."+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem("idntt."+k,JSON.stringify(v))}catch{}}};
 const toast=(el,msg,ok=true)=>{el.textContent=msg;el.style.color=ok?"":"var(--acc)"};
@@ -265,7 +265,7 @@ const renderSetup=()=>{const ids=poolIds();$("pools").innerHTML=POOLS.map(p=>`<b
 $("pools").onclick=e=>{const b=e.target.closest("button");if(!b)return;R.pool=b.dataset.p;saveR();renderSetup()};
 const card=id=>{const m=BY[id];return `${ob(id,0,true)}<span class="cap"><b>${esc(m.id)}</b><span>${esc(m.full)} · ${m.u==="new"?"idntt":esc(m.u)}</span></span>`};
 const renderRank=()=>{const S=R.sort;$("rkSetup").hidden=!!S;$("rkBattle").hidden=!S||!!S.res;$("rkResult").hidden=!S||!S.res;if(!S){renderSetup();return}
- if(!S.res){$("pickA").innerHTML=card(S.a[0]);$("pickB").innerHTML=card(S.b[0]);const p=Math.min(99,Math.round(S.done/Math.max(1,S.max)*100));$("prog").style.width=p+"%";$("progTxt").textContent=`Pick ${S.done+1}`;$("progPct").textContent=`${p}%`;$("undoBtn").disabled=!R.undo.length;return}
+ if(!S.res){$("pickA").innerHTML=card(S.a[0]);$("pickB").innerHTML=card(S.b[0]);[S.a[1],S.b[1],...(S.q[0]||[]).slice(0,1),...(S.q[1]||[]).slice(0,1)].forEach(n=>{if(n&&IMG[n]){const i=new Image();i.src=IMG[n].mid}});const p=Math.min(99,Math.round(S.done/Math.max(1,S.max)*100));$("prog").style.width=p+"%";$("progTxt").textContent=`Pick ${S.done+1}`;$("progPct").textContent=`${p}%`;$("undoBtn").disabled=!R.undo.length;return}
  const r=S.res;$("resSub").textContent=`${r.length} members ranked in ${S.done} picks · ${new Date(R.at||Date.now()).toLocaleDateString()}`;
  $("podium").innerHTML=r.slice(0,3).map((id,i)=>`<div>${gi(id,i+1,false,true)}</div>`).join("");
  $("rlist").innerHTML=r.map((id,i)=>gi(id,i+1)).join("");
@@ -370,14 +370,15 @@ loadRanks();setInterval(()=>{if(!document.hidden)loadRanks()},30000);
 
 /* ---------- objekts from the Base chain ---------- */
 const OBJ="0xfff1b07ea8439d571c35dd36e942c66e3f63f56c";
-const prox=u=>"/api/img?u="+encodeURIComponent(u);
+const prox=(u,w)=>"/api/img?w="+w+"&u="+encodeURIComponent(u);
 const renderO=()=>{$("og").innerHTML=M.map(m=>{const o=INFO[m.id];return `<div class="oc">${gi(m.id)}<div class="sm mf" style="margin-top:2px">${o?`${esc(o.season)} · ${esc(o.collectionNo)} · ${esc(o.class)}<br><a href="https://basescan.org/nft/${OBJ}/${encodeURIComponent(o.tokenId)}" style="color:var(--cosmoT)">Token #${esc(o.tokenId)}</a>`:"Not found in recent mints yet"}</div></div>`}).join("")};
+document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&t.dataset.f&&t.src.indexOf("/api/img")>-1){t.src=t.dataset.f}},true);
 const rerenderAll=()=>{renderRank();renderT();renderC();renderO()};
 renderO();
 (async()=>{try{const g=await (await fetch("/api/geo",{cache:"no-store"})).json();if(!LS.get("ctry")&&/^[A-Z]{2}$/.test(g.country||"")){$("ctrySel").value=g.country;navC()}}catch{}})();
 (async()=>{$("objNote").textContent="Reading the newest idntt objekts from the Base chain…";try{const res=await fetch("/api/objekts");if(!res.ok)throw 0;const j=await res.json();const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,"");const by={};for(const o of Object.values(j.members||{}))by[key(o.member)]=o;
- for(const m of M){const o=by[key(m.id)];if(o&&/^https:\/\//.test(o.image)){INFO[m.id]=o;IMG[m.id]={thumb:prox(o.thumb||o.image),full:prox(o.image)}}}
- const n=Object.keys(INFO).length;$("objNote").textContent=`${n} of ${M.length} members found · updated ${ago(Date.parse(j.updatedAt)||Date.now())}`;rerenderAll()}catch{$("objNote").textContent="Couldn't reach the Base chain right now — showing placeholder cards."}})();
+ for(const m of M){const o=by[key(m.id)];if(o&&/^https:\/\//.test(o.image)){INFO[m.id]=o;const dv=(u,v)=>/imagedelivery\.net/.test(u)?u.replace(/[^/]+$/,v):u;IMG[m.id]={thumb:prox(o.image,300),mid:prox(o.image,600),full:prox(o.image,1200),dThumb:dv(o.image,"thumbnail"),dMid:dv(o.image,"2x")}}}
+ const n=Object.keys(INFO).length;$("objNote").textContent=`${n} of ${M.length} members · updated ${ago(Date.parse(j.updatedAt)||Date.now())}`;rerenderAll()}catch{$("objNote").textContent="Couldn't reach the Base chain right now — showing placeholder cards."}})();
 const hot=window.claude?.hot;
 }
 </script>
