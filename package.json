@@ -1,0 +1,6 @@
+{
+  "name": "idntt-ot24-ranker",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}
