@@ -83,8 +83,11 @@ function toRow(m, tokenId) {
   const artist = ARTIST_KEYS[String(trait(m, "Artist")).toLowerCase()];
   if (!artist) return null;
   const cls = trait(m, "Class");
-  if (cls === "Unit") return null;
-  const member = trait(m, "Member");
+  // an objekt can carry several Member traits (unit objekts, some Doubles); use the real member names
+  const all = (m.attributes || []).filter((a) => a.trait_type === "Member").map((a) => String(a.value));
+  const known = [...new Set(all.map((v) => MEMBERS.find((x) => x.toLowerCase() === v.toLowerCase())).filter(Boolean))];
+  const member = known[0] || all[0];
+  const unitName = cls === "Unit" ? all.find((v) => / x /i.test(v)) || known.join(" x ") : "";
   if (!member || typeof m.image !== "string" || !m.image.startsWith("https://")) return null;
   return {
     artist,
@@ -96,6 +99,8 @@ function toRow(m, tokenId) {
     image: m.image,
     background: m.background_color || "",
     tokenId: String(tokenId),
+    members: known.length > 1 ? known.join(",") : "",
+    unitName,
   };
 }
 
@@ -174,13 +179,24 @@ export async function refresh(budgetMs = 50_000) {
     const coll = Object.values(collections).map((d) => ({
       collection_id: d.collectionId, artist: d.artist, member: d.member, season: d.season, collection_no: d.collectionNo,
       class: d.class, image: d.image, background: d.background,
+      ...(d.members || d.unitName ? { members: d.members || null, unit_name: d.unitName || null } : {}),
     }));
     if (coll.length) {
-      const r = await supabase("collections?on_conflict=collection_id", {
+      const send = (body) => supabase("collections?on_conflict=collection_id", {
         method: "POST",
-        headers: { prefer: "resolution=ignore-duplicates,return=minimal" },
-        body: JSON.stringify(coll),
+        headers: { prefer: "resolution=merge-duplicates,return=minimal" }, // also fixes rows saved earlier with the wrong member
+        body: JSON.stringify(body),
       });
+      // PostgREST needs every row to have the same keys
+      const keys = coll.some((c) => "members" in c);
+      let r = await send(keys ? coll.map((c) => ({ members: null, unit_name: null, ...c })) : coll);
+      // if supabase-update-5.sql hasn't been run yet, save without the unit columns (and skip unit objekts)
+      if (!r.ok && keys) {
+        const t = await r.text();
+        if (!/members|unit_name|column/i.test(t)) throw new Error(`supabase ${r.status}: ${t}`);
+        const plain = coll.filter((c) => c.class !== "Unit").map(({ members, unit_name, ...c }) => c);
+        r = plain.length ? await send(plain) : { ok: true };
+      }
       if (!r.ok) throw new Error(`supabase ${r.status}: ${await r.text()}`);
     }
     if (rows.length) {

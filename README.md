@@ -33,7 +33,7 @@ To check for new objekts straight away instead of waiting, open `objektranker.ve
 
 ## Setting up the database from scratch
 
-In Supabase's SQL Editor, run `supabase.sql`, then `supabase-update.sql`, `supabase-update-2.sql`, `supabase-update-3.sql` and `supabase-update-4.sql`, in that order.
+In Supabase's SQL Editor, run `supabase.sql`, then `supabase-update.sql`, `supabase-update-2.sql`, `supabase-update-3.sql`, `supabase-update-4.sql` and `supabase-update-5.sql`, in that order.
 
 ## Settings kept in Vercel
 
