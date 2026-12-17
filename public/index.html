@@ -132,12 +132,11 @@ nav.top .container{display:flex;align-items:center;gap:14px;height:56px;font-siz
 .bk-vl{position:absolute;top:94.044cqi;left:47.23cqi;height:29.077cqi;width:.222cqi;background:currentColor}.bk-qr{position:absolute;top:94.266cqi;left:47.452cqi;height:28.633cqi;width:28.91cqi;background:#fff}
 .bk-c{top:137.292cqi;left:5.079cqi;font-size:3.047cqi;letter-spacing:.02em}.bk-side{top:13.481cqi;left:88.004cqi;transform-origin:top left;transform:rotate(90deg);font-size:5.079cqi;font-weight:700}
 .bk-wm2{top:129.363cqi;left:87.211cqi;height:3.94cqi;width:11.08cqi;transform-origin:top left;transform:rotate(90deg)}
-.mkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.mkcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mkcards>div{container-type:inline-size;aspect-ratio:5.5/8.5;border-radius:5.45cqi;overflow:hidden;position:relative;background:var(--sec)}
-.mkcards .mkf{position:absolute;inset:0;border-radius:inherit;overflow:hidden}.mkcards .mkf>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mkcards .mkempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;color:var(--mf);font-size:13px}
+.mkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.scene.mkscene{width:min(300px,100%);margin:0 auto}.mkscene .mkempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:var(--mf);font-size:14px;border:1.5px dashed var(--bd);border-radius:inherit}
 .mkdrop{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center;padding:16px;border:1.5px dashed var(--bd);border-radius:12px;cursor:pointer;margin-bottom:12px}.mkdrop.over,.mkdrop:focus-within{border-color:var(--cosmo)}
 .fl{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;min-width:0}.fl span{font-size:12px;color:var(--mf);font-weight:600}.fl input,.fl select{width:100%;height:40px;padding:0 10px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font:inherit;font-size:16px}.fl input[type=color]{padding:3px;cursor:pointer}.fl2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.mklist .it{position:relative}.mklist .del{position:absolute;top:5px;right:5px;z-index:3;width:26px;height:26px;padding:0;border-radius:99px;background:rgb(0 0 0/.65);color:#fff;border:1px solid rgb(255 255 255/.5);font-size:12px}
-@media(max-width:640px){.mkgrid{grid-template-columns:1fr}.mkcards{max-width:360px;margin:0 auto}}
+@media(max-width:640px){.mkgrid{grid-template-columns:1fr}.scene.mkscene{width:min(260px,70vw)}}
 #od{z-index:60}@media(max-width:600px){.filters{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.filters .sortw,.filters .ddb,.filters #sortBtn{width:100%;min-width:0}.filters input{grid-column:1/-1;max-width:none;width:100%}.filters>.btn,.filters>.tog{justify-content:center;width:100%}.filters .setchip{grid-column:1/-1}.filters .ddb>*:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 .mf-d{padding:10px 8px}.setchip{border-color:var(--cosmo);color:var(--cosmoT)}
 .mf-b{display:block;text-align:left;width:100%;border-radius:0}.mf-b:hover{background:var(--muted)}.mf-b:hover b{color:var(--cosmoT)}
@@ -320,7 +319,7 @@ footer.site b{color:var(--fg);font-weight:600}
 <div class="row"><button class="btn cosmo" id="pdGo">Print</button><span class="sm mf" id="pdMsg"></span></div></div></div>
 <div class="modal" id="mk" role="dialog" aria-modal="true" aria-labelledby="mkT"><div class="mbox" style="width:min(820px,100%)"><div class="mh"><h2 id="mkT">Make your own objekt</h2><button class="btn ghost" id="mkClose" aria-label="Close">✕</button></div>
 <p class="sm mf" style="margin:6px 0 14px">Just for fun. Your picture stays on this device; nothing is uploaded or shared.</p>
-<div class="mkgrid"><div class="mkprev"><div class="mkcards"><div id="mkFront"></div><div id="mkBack"></div></div><p class="sm mf" style="text-align:center;margin:8px 0 0">Front · Back</p></div>
+<div class="mkgrid"><div class="mkprev"><div class="scene mkscene" id="mkScene" tabindex="0" role="button" aria-label="Flip your objekt"><div class="face" id="mkFront"></div><div class="face" id="mkBack"></div></div><p class="sm mf" style="text-align:center;margin:10px 0 0">Drag to turn · tap to flip</p></div>
 <div class="mkform">
 <label class="mkdrop" id="mkDrop"><input type="file" id="mkFile" accept="image/*" class="sr"><b>Choose a picture</b><span class="sm mf" id="mkFileN">or drop one here. It's cropped to the objekt shape.</span></label>
 <label class="fl"><span>Group style</span><select id="mkGroup"><option value="idntt">idntt</option><option value="tripleS">tripleS</option><option value="artms">ARTMS</option></select></label>
@@ -328,7 +327,7 @@ footer.site b{color:var(--fg);font-weight:600}
 <div class="fl2"><label class="fl"><span>Number</span><input id="mkNo" maxlength="5" value="101Z" autocomplete="off"></label><label class="fl"><span>Season</span><input id="mkSeason" maxlength="12" value="Custom01" autocomplete="off"></label></div>
 <div class="fl2"><label class="fl"><span>Class</span><input id="mkClass" maxlength="10" value="First" autocomplete="off"></label><label class="fl"><span>Colour</span><input type="color" id="mkColor" value="#9b8cff"></label></div>
 <label class="row" style="gap:10px;cursor:pointer;margin:2px 0 12px"><input type="checkbox" id="mkStrip" checked style="width:20px;height:20px"> <span>Show the vertical strip</span></label>
-<div class="row" style="gap:8px"><button class="btn cosmo" id="mkSave">Save</button><button class="btn" id="mkFlip">Flip view</button><button class="btn" id="mkPrint">Add to print sheet</button><button class="btn" id="mkPng">Download PNG</button></div>
+<div class="row" style="gap:8px"><button class="btn cosmo" id="mkSave">Save</button><button class="btn" id="mkPrint">Add to print sheet</button><button class="btn" id="mkPng">Download PNG</button></div>
 <p class="sm mf" id="mkMsg" style="min-height:18px;margin:8px 0 0"></p></div></div>
 <div id="mkSavedW" hidden><h3 style="margin:16px 0 8px;font-size:15px">Your objekts</h3><div class="mklist" id="mkSaved"></div></div></div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="mbox">
@@ -671,16 +670,18 @@ const backHTML=c=>{const sm=/^(.*?)(\d+)$/.exec(c.season||"");const bg=c.backgro
 <div class="bk-rule" style="top:73.684cqi"></div><p class="bk-l" style="top:74.474cqi">SEASON</p><p class="bk-v" style="top:79.843cqi">${sm?`${esc(sm[1])}<span class="bk-o"${gk==="idntt"?"":` style="margin-left:0"`}>${esc(sm[2])}</span>`:esc(c.season||"")}</p>
 <div class="bk-rule" style="top:94.044cqi"></div><div class="bk-vl"></div><div class="bk-qr"></div><div class="bk-rule" style="top:122.899cqi"></div>
 <p class="bk-c">${c.custom?"Fan-made for fun · objekt ranker":"℗&amp;© MODHAUS. All Rights Reserved."}</p><p class="bk-side">${esc(c.member)}</p>${side}</div>`};
-const flip={rot:0,tilt:0,drag:null,raf:0};
-const applyFlip=()=>{const t=`rotateX(${flip.tilt}deg) rotateY(${flip.rot}deg)`;$("fFront").style.transform=t;$("fBack").style.transform=`rotateX(${flip.tilt}deg) rotateY(${flip.rot+180}deg)`};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const settle=target=>{cancelAnimationFrame(flip.raf);const r0=flip.rot,t0=flip.tilt,start=performance.now(),dur=reduce?0:520;const step=now=>{const k=dur?Math.min(1,(now-start)/dur):1;const e=1-Math.pow(1-k,3)*(1-k*.0);flip.rot=r0+(target-r0)*e;flip.tilt=t0*(1-e);applyFlip();if(k<1)flip.raf=requestAnimationFrame(step)};flip.raf=requestAnimationFrame(step)};
-const sc=$("scene");
-sc.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button>0)return;cancelAnimationFrame(flip.raf);flip.drag={id:e.pointerId,x:e.clientX,y:e.clientY,r:flip.rot,t:flip.tilt,moved:false,lx:e.clientX,lt:e.timeStamp,v:0};sc.setPointerCapture(e.pointerId)});
-sc.addEventListener("pointermove",e=>{const d=flip.drag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved){if(Math.hypot(dx,dy)<6)return;d.moved=true;sc.style.cursor="grabbing"}const w=sc.offsetWidth,h=sc.offsetHeight;flip.rot=d.r+dx/w*180;flip.tilt=Math.max(-28,Math.min(28,d.t-dy/h*70));const el=e.timeStamp-d.lt;if(el>0)d.v=(e.clientX-d.lx)/el*1000;d.lx=e.clientX;d.lt=e.timeStamp;applyFlip()});
-const endFlip=e=>{const d=flip.drag;if(!d||d.id!==e.pointerId)return;flip.drag=null;sc.style.cursor="";if(!d.moved){settle((Math.round(flip.rot/180)+1)*180);return}const fresh=e.timeStamp-d.lt<80;const extra=fresh?d.v/sc.offsetWidth*180*.25:0;settle(Math.round((flip.rot+extra)/180)*180)};
-sc.addEventListener("pointerup",endFlip);sc.addEventListener("pointercancel",endFlip);
-sc.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();settle((Math.round(flip.rot/180)+1)*180)}});
+// drag-to-turn / tap-to-flip card, used by the flip view and the maker preview
+const makeFlip=(sc,fr,bk)=>{const s={rot:0,tilt:0,drag:null,raf:0};
+ const apply=()=>{fr.style.transform=`rotateX(${s.tilt}deg) rotateY(${s.rot}deg)`;bk.style.transform=`rotateX(${s.tilt}deg) rotateY(${s.rot+180}deg)`};
+ const settle=target=>{cancelAnimationFrame(s.raf);const r0=s.rot,t0=s.tilt,start=performance.now(),dur=reduce?0:520;const step=now=>{const k=dur?Math.min(1,(now-start)/dur):1;const e=1-Math.pow(1-k,3);s.rot=r0+(target-r0)*e;s.tilt=t0*(1-e);apply();if(k<1)s.raf=requestAnimationFrame(step)};s.raf=requestAnimationFrame(step)};
+ sc.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button>0)return;cancelAnimationFrame(s.raf);s.drag={id:e.pointerId,x:e.clientX,y:e.clientY,r:s.rot,t:s.tilt,moved:false,lx:e.clientX,lt:e.timeStamp,v:0};sc.setPointerCapture(e.pointerId)});
+ sc.addEventListener("pointermove",e=>{const d=s.drag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved){if(Math.hypot(dx,dy)<6)return;d.moved=true;sc.style.cursor="grabbing"}const w=sc.offsetWidth,h=sc.offsetHeight;s.rot=d.r+dx/w*180;s.tilt=Math.max(-28,Math.min(28,d.t-dy/h*70));const el=e.timeStamp-d.lt;if(el>0)d.v=(e.clientX-d.lx)/el*1000;d.lx=e.clientX;d.lt=e.timeStamp;apply()});
+ const end=e=>{const d=s.drag;if(!d||d.id!==e.pointerId)return;s.drag=null;sc.style.cursor="";if(!d.moved){settle((Math.round(s.rot/180)+1)*180);return}const fresh=e.timeStamp-d.lt<80;const extra=fresh?d.v/sc.offsetWidth*180*.25:0;settle(Math.round((s.rot+extra)/180)*180)};
+ sc.addEventListener("pointerup",end);sc.addEventListener("pointercancel",end);
+ sc.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();settle((Math.round(s.rot/180)+1)*180)}});
+ return {s,apply,settle,reset(){cancelAnimationFrame(s.raf);s.rot=0;s.tilt=0;apply()}}};
+const FL=makeFlip($("scene"),$("fFront"),$("fBack"));const flip=FL.s,applyFlip=FL.apply,settle=FL.settle;const sc=$("scene");
 const openObjekt=c=>{if(!c)return;flip.rot=0;flip.tilt=0;
  $("fFront").innerHTML=`<img src="${esc(prox(c.image,1200))}" data-f="${esc(c.image)}" alt="${esc(c.member+" "+c.collectionNo)}" draggable="false">${!(c.custom?c.strip!==false:gOf(c)==="idntt")?"":`<span class="band keep"><span style="background:${c.background||"#888"};color:${txt(c.background||"#888")}"><b>${esc(c.member)}</b><em>${esc(c.collectionNo)}</em>${logoI(gOf(c))}</span></span>`}`;
  $("fBack").innerHTML=backHTML(c);applyFlip();
@@ -744,9 +745,10 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",paintThem
 let MINE=(()=>{const v=LS0("mine");return Array.isArray(v)?v.filter(c=>c&&String(c.image).startsWith("data:")):[]})();
 const MK={img:"",id:""};
 const mkObj=()=>({custom:true,strip:$("mkStrip").checked,group:$("mkGroup").value,member:$("mkName").value.trim()||"Your name",collectionNo:($("mkNo").value.trim()||"101Z").toUpperCase(),label:($("mkNo").value.trim()||"101Z").toUpperCase(),season:$("mkSeason").value.trim()||"Custom01",class:$("mkClass").value.trim()||"First",background:$("mkColor").value,image:MK.img,collectionId:MK.id||"mine-new"});
+const MKF=makeFlip($("mkScene"),$("mkFront"),$("mkBack"));MKF.apply();
 const paintMk=()=>{const c=mkObj();
- $("mkFront").innerHTML=c.image?`<div class="face mkf"><img src="${c.image}" alt="Your objekt">${c.strip?`<span class="band keep"><span style="background:${c.background};color:${txt(c.background)}"><b>${esc(c.member)}</b><em>${esc(c.collectionNo)}</em>${logoI(c.group)}</span></span>`:""}</div>`:`<div class="mkempty">Choose a picture to start</div>`;
- $("mkBack").innerHTML=backHTML(c);["mkFlip","mkPrint","mkPng","mkSave"].forEach(id=>$(id).disabled=!c.image)};
+ $("mkFront").innerHTML=c.image?`<img src="${c.image}" alt="Your objekt" draggable="false">${c.strip?`<span class="band keep"><span style="background:${c.background};color:${txt(c.background)}"><b>${esc(c.member)}</b><em>${esc(c.collectionNo)}</em>${logoI(c.group)}</span></span>`:""}`:`<div class="mkempty">Choose a picture to start</div>`;
+ $("mkBack").innerHTML=backHTML(c);["mkPrint","mkPng","mkSave"].forEach(id=>$(id).disabled=!c.image)};
 const paintMine=()=>{$("mkSavedW").hidden=!MINE.length;$("mkSaved").innerHTML=MINE.map((c,i)=>`<div class="it"><button class="bc" data-mine="${i}" aria-label="Open ${esc(c.member)}">${objCard(c)}</button><button class="del" data-del="${i}" aria-label="Delete ${esc(c.member)}">✕</button></div>`).join("")};
 const saveMine=()=>{try{localStorage.setItem("idntt.mine",JSON.stringify(MINE));return true}catch{return false}};
 const mkLoad=file=>{if(!file||!/^image\//.test(file.type)){$("mkMsg").textContent="That file isn't a picture.";return}
@@ -758,7 +760,6 @@ const dz=$("mkDrop");["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e
 $("mkOpen").onclick=()=>{if(!MK.img)$("mkGroup").value=G;paintMk();paintMine();$("mk").classList.add("on");$("mkClose").focus()};
 $("mkClose").onclick=()=>$("mk").classList.remove("on");
 $("mkSave").onclick=()=>{const c=mkObj();if(!c.image)return;if(!MK.id)MK.id="mine-"+Date.now().toString(36);c.collectionId=MK.id;const i=MINE.findIndex(x=>x.collectionId===MK.id);const before=[...MINE];if(i>=0)MINE[i]=c;else MINE.unshift(c);MINE=MINE.slice(0,12);if(saveMine()){$("mkMsg").textContent="Saved on this device.";paintMine()}else{MINE=before;$("mkMsg").textContent="This device is out of space. Delete one of your objekts first."}};
-$("mkFlip").onclick=()=>{const c=mkObj();if(c.image)openObjekt(c)};
 $("mkPrint").onclick=()=>{const c=mkObj();if(!c.image)return;if(!MK.id){MK.id="mine-"+Date.now().toString(36)}c.collectionId=MK.id;if(inPrint(c)){$("mkMsg").textContent="Already on your print sheet.";return}if(PRINT.length>=9){$("mkMsg").textContent="Your print sheet is full (9 max).";return}togglePrint(c);$("mkMsg").textContent=`Added. ${PRINT.length}/9 on your print sheet.`};
 $("mkSaved").onclick=e=>{const d=e.target.closest("[data-del]");if(d){const c=MINE[+d.dataset.del];MINE.splice(+d.dataset.del,1);saveMine();if(c&&MK.id===c.collectionId)MK.id="";paintMine();return}const b=e.target.closest("[data-mine]");if(!b)return;const c=MINE[+b.dataset.mine];MK.img=c.image;MK.id=c.collectionId;$("mkGroup").value=c.group;$("mkName").value=c.member;$("mkNo").value=c.collectionNo;$("mkSeason").value=c.season;$("mkClass").value=c.class;$("mkColor").value=c.background;$("mkStrip").checked=c.strip!==false;$("mkMsg").textContent="Editing a saved objekt. Press Save to keep changes.";paintMk();$("mk").querySelector(".mbox").scrollTop=0};
 const mkPng=async()=>{const c=mkObj();if(!c.image)return;$("mkMsg").textContent="Making your picture…";const W=1100,H=1700,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");const load=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
