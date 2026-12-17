@@ -117,7 +117,7 @@ nav.top .container{display:flex;align-items:center;gap:14px;height:56px;font-siz
 
 .battle{row-gap:2px}.see{grid-row:2;font-size:13px;color:var(--cosmoT);font-weight:600;padding:8px 0;text-align:left}.see:hover{text-decoration:underline}
 .mc{display:block;text-align:left;padding:0}.mc .ob{transition:transform .2s ease-out,box-shadow .2s}@media (hover:hover){.mc:hover .ob{transform:translateY(-2px);box-shadow:0 10px 24px rgb(0 0 0/.3)}}.mc .cap{display:block}
-#od{z-index:60}.odbox .mh{gap:8px;flex-wrap:wrap}.odacts{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}#odClose{order:3}.odbox{width:min(520px,100%)}
+#od{z-index:60}.odbox .mh.odh{display:block}.odtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.odtop>.btn{flex:none}.odacts{display:flex;gap:8px;flex-wrap:wrap}.odacts>.btn{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.odacts>.btn[hidden]{display:none}.odbox{width:min(520px,100%)}
 .scene{position:relative;width:min(340px,68vw,calc((100svh - 330px)*.647));aspect-ratio:5.5/8.5;margin:8px auto 0;perspective:1600px;container-type:inline-size;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
 .scene:focus-visible{outline:2px solid var(--ring);outline-offset:6px;border-radius:5.45cqi}
 .face{position:absolute;inset:0;border-radius:5.45cqi;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;background:var(--sec);box-shadow:0 20px 50px rgb(0 0 0/.35)}
@@ -147,10 +147,12 @@ nav.top .container{display:flex;align-items:center;gap:14px;height:56px;font-siz
 .facts{display:grid;gap:6px;margin-bottom:16px;font-size:14px}.facts div{padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .mc.used .ob{outline:2px solid var(--cosmo);outline-offset:2px}
 #printArea{display:none}
-@media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important}body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{@page{size:A4 portrait;margin:12mm}html,body{background:#fff!important}body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .sheet{width:210mm;height:296mm;display:grid;grid-template-columns:repeat(3,55mm);grid-template-rows:repeat(3,85mm);gap:9mm 8mm;justify-content:center;align-content:center;break-after:page;page-break-after:always}
- .sheet:last-child{break-after:auto;page-break-after:auto}}
+ .sheet{width:100%;height:auto;display:grid;grid-template-columns:repeat(3,55mm);grid-template-rows:repeat(3,85mm);gap:5mm 6mm;justify-content:center;align-content:start;padding-top:1mm;overflow:hidden;break-after:page;page-break-after:always}
+ .sheet:last-child{break-after:auto;page-break-after:auto}
+ .pc{break-inside:avoid;page-break-inside:avoid}
+ #printArea.ios .sheet{zoom:.92}}
 .pc{position:relative;width:55mm;height:85mm;overflow:hidden;border-radius:3mm;container-type:inline-size;outline:.25mm dashed #aaa;outline-offset:1.2mm}
 .pc.empty{outline:0}.pc>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pc>img.crop{width:112.4%;height:112.4%;left:0;top:-6.2%;object-fit:cover;object-position:left center}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:14px}.mgrid .cap{font-size:12px;color:var(--mf);margin-top:4px}.mgrid .cap b{color:var(--fg);font-weight:600}
@@ -195,7 +197,7 @@ kbd{font:600 11px "JetBrains Mono",monospace;border:1px solid var(--bd);border-b
   <div><div class="top3" id="podium"></div>
    <div class="box share" id="cmpShare" hidden><div><h3 style="font-size:15px">Compare with a friend</h3><p class="mf sm" style="margin:2px 0 0">Send this link to a friend. When they finish their ranking, they'll see how in sync you are.</p></div><div class="row"><input type="text" id="cmpLink" readonly style="flex:1;min-width:180px" aria-label="Compare link"><button class="btn" id="cmpCopy">Copy link</button></div></div>
    <div class="box share" id="shareBox"><div><h3 style="font-size:15px">Add to community ranking</h3><p class="mf sm" style="margin:2px 0 0">Shows on the leaderboard and the recent feed with your country's flag.</p></div>
-   <div class="row"><select id="ctrySel" aria-label="Country" style="flex:1;min-width:180px"></select><button class="btn cosmo" id="submitBtn">Submit</button></div><span class="sm" id="submitMsg"></span></div>
+   <div class="row"><span class="pill" id="ctryNote" style="flex:1;min-width:0;justify-content:flex-start"></span><button class="btn cosmo" id="submitBtn">Submit</button></div><span class="sm" id="submitMsg"></span></div>
   </div>
   <div class="ogrid" id="rlist" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))"></div>
  </div>
@@ -308,14 +310,14 @@ footer.site b{color:var(--fg);font-weight:600}
 .prev img{max-width:100%;max-height:50vh;border-radius:6px;box-shadow:0 8px 28px rgb(0 0 0/.35)}
 </style>
 <div class="modal" id="mm" role="dialog" aria-modal="true" aria-labelledby="mmT"><div class="mbox" style="width:min(980px,100%)"><div class="mh"><h2 id="mmT"></h2><button class="btn ghost" id="mmClose" aria-label="Close">✕</button></div><p class="sm mf" id="mmSub" style="margin:4px 0 0"></p><div class="mgrid" id="mmGrid"></div></div></div>
-<div class="modal" id="od" role="dialog" aria-modal="true" aria-label="Objekt"><div class="mbox odbox"><div class="mh"><button class="btn ghost" id="odBack">← Back</button><div class="odacts"><button class="btn" id="odPrint"></button><button class="btn" id="odUse"></button></div><button class="btn ghost" id="odClose" aria-label="Close">✕</button></div>
+<div class="modal" id="od" role="dialog" aria-modal="true" aria-label="Objekt"><div class="mbox odbox"><div class="mh odh"><div class="odtop"><button class="btn ghost" id="odBack">← Back</button><button class="btn ghost" id="odClose" aria-label="Close">✕</button></div><div class="odacts"><button class="btn" id="odPrint"></button><button class="btn" id="odUse"></button></div></div>
 <div class="scene" id="scene" tabindex="0" role="button" aria-label="Flip objekt"><div class="face" id="fFront"></div><div class="face" id="fBack"></div></div>
 <p class="sm mf" style="text-align:center;margin:10px 0 14px">Drag to turn · tap to flip</p><div class="meta" id="odMeta"></div></div></div>
 <div class="modal" id="cmp" role="dialog" aria-modal="true" aria-labelledby="cmpT"><div class="mbox" style="width:min(760px,100%)"><div class="mh"><h2 id="cmpT">You vs your friend</h2><button class="btn ghost" id="cmpClose" aria-label="Close">✕</button></div><div id="cmpBody"></div></div></div>
 <div class="modal" id="pd" role="dialog" aria-modal="true" aria-labelledby="pdT"><div class="mbox" style="width:min(560px,100%)"><div class="mh"><h2 id="pdT">Print objekts</h2><button class="btn ghost" id="pdClose" aria-label="Close">✕</button></div>
 <p class="sm mf" style="margin:8px 0 14px">Prints on A4: fronts on page 1, backs on page 2, lined up for double-sided printing. Cut along the dashed lines.</p>
 <label class="row" style="gap:10px;margin-bottom:10px;cursor:pointer"><input type="checkbox" id="pdStrip" checked style="width:20px;height:20px"> <span>Show the vertical strip on idntt objekts</span></label>
-<div class="facts"><div>In the print window: paper <b>A4</b>, scale <b>100% / Actual size</b>, margins <b>None</b>, and <b>Print on both sides → flip on long edge</b>.</div></div>
+<div class="facts"><div>In the print window: paper <b>A4</b>, scale <b>100% / Actual size</b>, margins <b>Default</b>, and <b>Print on both sides → flip on long edge</b>.</div></div>
 <div class="row"><button class="btn cosmo" id="pdGo">Print</button><span class="sm mf" id="pdMsg"></span></div></div></div>
 <div class="modal" id="mk" role="dialog" aria-modal="true" aria-labelledby="mkT"><div class="mbox" style="width:min(820px,100%)"><div class="mh"><h2 id="mkT">Make your own objekt</h2><button class="btn ghost" id="mkClose" aria-label="Close">✕</button></div>
 <p class="sm mf" style="margin:6px 0 14px">Just for fun. Your picture stays on this device; nothing is uploaded or shared.</p>
@@ -390,12 +392,10 @@ let DN;try{DN=new Intl.DisplayNames(["en"],{type:"region"})}catch{}
 const cname=c=>{try{return DN?DN.of(c):c}catch{return c}};
 const flag=c=>/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):"🏳";
 const TZ={"Africa/Johannesburg":"ZA","Asia/Seoul":"KR","Asia/Tokyo":"JP","Asia/Shanghai":"CN","Asia/Hong_Kong":"HK","Asia/Taipei":"TW","Asia/Manila":"PH","Asia/Jakarta":"ID","Asia/Bangkok":"TH","Asia/Ho_Chi_Minh":"VN","Asia/Kuala_Lumpur":"MY","Asia/Singapore":"SG","Asia/Kolkata":"IN","Europe/London":"GB","Europe/Paris":"FR","Europe/Berlin":"DE","Europe/Madrid":"ES","Europe/Rome":"IT","Europe/Amsterdam":"NL","America/Sao_Paulo":"BR","America/Mexico_City":"MX","America/Argentina/Buenos_Aires":"AR","America/Santiago":"CL","America/Lima":"PE","America/Bogota":"CO","America/Toronto":"CA","America/Vancouver":"CA","Australia/Sydney":"AU","Australia/Melbourne":"AU","Pacific/Auckland":"NZ","Europe/Istanbul":"TR","Europe/Moscow":"RU","Asia/Dubai":"AE","Africa/Lagos":"NG","Africa/Cairo":"EG","Africa/Nairobi":"KE"};
-const guessCountry=()=>{const s=LS.get("ctry");if(s)return s;let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch{}if(TZ[tz])return TZ[tz];if(tz.startsWith("America/"))return "US";for(const l of navigator.languages||[]){const r=l.split("-")[1];if(r&&CC.includes(r.toUpperCase()))return r.toUpperCase()}return "US"};
-const ctryOpts=CC.map(c=>[c,cname(c)]).sort((a,b)=>a[1].localeCompare(b[1]));
-$("ctrySel").innerHTML=ctryOpts.map(([c,n])=>`<option value="${c}">${flag(c)} ${esc(n)}</option>`).join("");
-$("ctrySel").value=guessCountry();
-const navC=()=>{const c=$("ctrySel").value;$("navCtry").textContent=flag(c)+" "+c};navC();
-$("ctrySel").onchange=e=>{LS.set("ctry",e.target.value);navC()};
+const guessCountry=()=>{let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch{}if(TZ[tz])return TZ[tz];if(tz.startsWith("America/"))return "US";for(const l of navigator.languages||[]){const r=l.split("-")[1];if(r&&CC.includes(r.toUpperCase()))return r.toUpperCase()}return ""};
+// the country comes from the visitor's connection (Vercel), never picked by hand; the guess only fills the gap while it loads
+let MYC=guessCountry();try{localStorage.removeItem("idntt.ctry")}catch{}
+const navC=()=>{$("navCtry").hidden=!MYC;$("navCtry").textContent=MYC?flag(MYC)+" "+MYC:"";$("ctryNote").textContent=MYC?`${flag(MYC)} ${cname(MYC)} · detected automatically`:"Your country is detected automatically"};navC();
 
 /* ---------- routing ---------- */
 const VIEWS=["rank","tiers","community","objekts"];
@@ -543,8 +543,8 @@ const renderC=()=>{const f=$("lbCtry").value;const list=f?RANKS.filter(r=>r.coun
  $("feed").innerHTML=RANKS.length?RANKS.slice(0,30).map(r=>`<details class="fi"><summary><span class="flag" title="${esc(cname(r.country)||"")}">${flag(r.country)}</span><div><div class="who">${esc(cname(r.country)||"Somewhere")}</div><div class="meta">#1 ${esc(r.order[0])} · ${r.order.length} ranked · ${ago(r.at)}</div></div><span class="t3">${r.order.slice(0,3).map(id=>ob(id)).join("")}</span></summary><ol>${r.order.map(id=>`<li>${esc(id)}</li>`).join("")}</ol></details>`).join(""):`<div class="empty">Recent rankings show up here as people submit them.</div>`};
 $("lbCtry").onchange=renderC;
 renderC();
-$("submitBtn").onclick=async()=>{const r=R.sort?.res;if(!r||R.sent)return;const c=$("ctrySel").value;LS.set("ctry",c);$("submitBtn").disabled=true;toast($("submitMsg"),"Submitting…");
- try{const res=await fetch("/api/submit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ranking:r,country:c,pool:R.pool,artist:G})});if(!res.ok)throw new Error((await res.json().catch(()=>({}))).error||"failed");R.sent=true;saveR();toast($("submitMsg"),"Submitted ✓ — see Community");loadRanks()}
+$("submitBtn").onclick=async()=>{const r=R.sort?.res;if(!r||R.sent)return;$("submitBtn").disabled=true;toast($("submitMsg"),"Submitting…");
+ try{const res=await fetch("/api/submit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ranking:r,pool:R.pool,artist:G})});if(!res.ok)throw new Error((await res.json().catch(()=>({}))).error||"failed");R.sent=true;saveR();toast($("submitMsg"),"Submitted ✓ — see Community");loadRanks()}
  catch(e){$("submitBtn").disabled=false;toast($("submitMsg"),e.message==="slow down"?"You just submitted — try again in a minute.":"Couldn't submit — try again.",false)}};
 const loadRanks=async()=>{try{const res=await fetch("/api/rankings?artist="+G,{cache:"no-store"});if(!res.ok)throw 0;const j=await res.json();RANKS=(j.rankings||[]).map(d=>clean({order:d.ranking,country:d.country,at:Date.parse(d.created_at)})).filter(Boolean);$("dbNote").textContent="";renderC()}catch{$("dbNote").textContent="The community board couldn't load right now."}};
 loadRanks();setInterval(()=>{if(!document.hidden)loadRanks()},30000);
@@ -554,7 +554,7 @@ const OBJ="0xfff1b07ea8439d571c35dd36e942c66e3f63f56c";
 const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 let BROWSE={},BLIST=[],BSHOW=60,PRINT=LS0("print")||[];
 const renderO=()=>{if(location.hash==="#objekts"||BROWSE[G])loadBrowse()};
-const loadBrowse=async()=>{if(!BROWSE[G]){$("obCount").textContent="Loading objekts…";$("og").innerHTML=Array(12).fill('<div class="bc"><span class="obw"><span class="ob sk"></span></span></div>').join("");try{const j=await (await fetch("/api/collections?artist="+G)).json();BROWSE[G]=(j.collections||[]).filter(c=>BY[c.member]&&/^https:\/\//.test(c.image)).map(c=>({...c,label:c.collectionNo}))}catch{$("obCount").textContent="Couldn't load objekts right now.";return}}fillFilters();if(URLF&&(!URLF.g||URLF.g===G)){[["member","fMember"],["season","fSeason"],["class","fClass"]].forEach(([k,id])=>{$(id).value=URLF[k]||""});$("fSearch").value=URLF.q||"";BSHOW=60;SETF=null;if(URLF.set){const [s,e]=String(URLF.set).split(".");SETF=makeSet(G,s,e)}if(SORTFN[URLF.sort]){SORT=URLF.sort;paintSort()}URLF=null}renderBrowse()};
+const loadBrowse=async()=>{if(!BROWSE[G]){$("obCount").textContent="Loading objekts…";$("og").innerHTML=Array(12).fill('<div class="bc"><span class="obw"><span class="ob sk"></span></span></div>').join("");try{const j=await (await fetch("/api/collections?artist="+G)).json();{const got=(j.collections||[]).filter(c=>BY[c.member]&&/^https:\/\//.test(c.image));const have=new Set(got.map(c=>c.collectionId));if(G==="idntt")for(const d of DEFAULTS)if(!have.has(d.collectionId))got.push(d);BROWSE[G]=got.map(c=>({...c,label:c.collectionNo}))}}catch{$("obCount").textContent="Couldn't load objekts right now.";return}}fillFilters();if(URLF&&(!URLF.g||URLF.g===G)){[["member","fMember"],["season","fSeason"],["class","fClass"]].forEach(([k,id])=>{$(id).value=URLF[k]||""});$("fSearch").value=URLF.q||"";BSHOW=60;SETF=null;if(URLF.set){const [s,e]=String(URLF.set).split(".");SETF=makeSet(G,s,e)}if(SORTFN[URLF.sort]){SORT=URLF.sort;paintSort()}URLF=null}renderBrowse()};
 const fillFilters=()=>{const L=BROWSE[G]||[];const keep=(id,html)=>{const v=$(id).value;$(id).innerHTML=html;if([...$(id).options].some(o=>o.value===v))$(id).value=v};
  keep("fMember",`<option value="">All members</option>`+M.map(m=>`<option value="${m.id}">${esc(m.id)}</option>`).join(""));
  keep("fSeason",`<option value="">All seasons</option>`+[...new Set(L.map(c=>c.season))].sort((a,b)=>seasonKey(b)-seasonKey(a)).map(s=>`<option>${esc(s)}</option>`).join(""));
@@ -635,6 +635,7 @@ $("pdGo").onclick=async()=>{const strip=$("pdStrip").checked,S=[...PRINT];const 
  const fronts=[...Array(9)].map((_,i)=>slot(i)?frontCell(slot(i),strip):`<div class="pc empty"></div>`).join("");
  const backs=[...Array(9)].map((_,i)=>{const r=Math.floor(i/3),k=i%3,c=slot(r*3+(2-k));return c?`<div class="pc">${backHTML(c)}</div>`:`<div class="pc empty"></div>`}).join("");
  $("printArea").innerHTML=`<section class="sheet">${fronts}</section><section class="sheet">${backs}</section>`;
+ const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);$("printArea").classList.toggle("ios",IOS);
  $("pdMsg").textContent="Preparing images…";$("pdGo").disabled=true;
  const logos=["/logos/triples-clef.png","/logos/triples-cube.png","/logos/artms-wordmark.png","/logos/artms-wordmark-v.png"].map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u}));
  const imgs=[...$("printArea").querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r}));
@@ -647,7 +648,7 @@ const seasonKey=s=>{const m=/^([a-z]+)(\d+)/i.exec(s||"");return m?(+m[2])*10+(S
 const COLL={};
 let SHEET=[];
 const openMember=async id=>{const m=BY[id];if(!m)return;$("mmT").textContent=`${m.full} · ${numL(m)}`;$("mmSub").textContent="Loading objekts…";$("mmGrid").innerHTML="";$("mm").classList.add("on");
- try{const list=COLL[id]||(COLL[id]=(await (await fetch("/api/collections?member="+encodeURIComponent(id))).json()).collections||[]);
+ try{let list=COLL[id]||(COLL[id]=(await (await fetch("/api/collections?member="+encodeURIComponent(id))).json()).collections||[]);const dft=DEFAULTS.find(x=>x.member===id);if(dft&&!list.some(c=>c.collectionId===dft.collectionId))list=[...list,dft];
   SHEET=[...list].sort((a,b)=>seasonKey(b.season)-seasonKey(a.season)||String(b.collectionNo).localeCompare(String(a.collectionNo),undefined,{numeric:true})).map(c=>({...c,member:m.id,label:c.collectionNo}));
   $("mmSub").textContent=SHEET.length?`${SHEET.length} objekt${SHEET.length>1?"s":""} found on the Base chain so far · tap one to flip it`:"No objekts found for this member yet — the site is still scanning the chain.";
   setTimeout(markUsed);$("mmGrid").innerHTML=SHEET.map((c,i)=>`<button class="mc" data-c="${i}" aria-label="${esc(c.collectionNo)} ${esc(c.season)}">${objCard(c)}<span class="cap"><b>${esc(c.collectionNo)}</b></span></button>`).join("")}
@@ -703,8 +704,14 @@ $("mmClose").onclick=()=>$("mm").classList.remove("on");$("mm").onclick=e=>{if(e
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("od").classList.contains("on"))$("od").classList.remove("on");else $("mm").classList.remove("on")});
 const rerenderAll=()=>{renderRank();renderT();renderC();renderO()};let LOADED=false;
 renderO();
-(async()=>{try{const g=await (await fetch("/api/geo",{cache:"no-store"})).json();if(!LS.get("ctry")&&/^[A-Z]{2}$/.test(g.country||"")){$("ctrySel").value=g.country;navC()}}catch{}})();
+(async()=>{try{const g=await (await fetch("/api/geo",{cache:"no-store"})).json();if(/^[A-Z]{2}$/.test(g.country||"")){MYC=g.country;navC()}}catch{}})();
+// Default card per member: idntt Autumn26 201Z (find id: 232Z) for now, until the next set of 24 is out.
+// The image links are COSMO's own; the scanner adds these to the catalogue too once it reaches them.
+const DEF_IMG=h=>`https://resources.cosmo.fans/images/collection-front-image/2000/${h}.webp`;
+const DEFAULTS=[...Object.entries({DoHun:"6b104402ad854923b0dd24c2f0e8a78320261008101628606",HeeJu:"c1344054c6634909a3a7f14c2cec7b0920261008101640506",TaeIn:"d6ff049c45b94ebc8acd36a3c5edb23320261008101653204",JaeYoung:"246591815cab408397c923e19a20027120261008101706112",JuHo:"55354398650e419e8f5f414f10fe01dd20261008101717593",JiWoon:"95e476eee7b843bea599d31929c287cf20261008101730012",HwanHee:"8c5dbaf752c448098f622c2691f6073920261008101741610",CheongMyeong:"71a502cb0fb64cf8972f10fb32c5cf1a20261008101753370",Towa:"a2fb408d5ae74cf39d33d7b4b254a51220261008101805593",KyuHyuk:"b2e1a9e7e1bc4298a48d710c945fd28520261008101818431",NuRi:"50d1de1cf54647c4ae8ee2de94b20aae20261008101830228",SeongJun:"1ffc2ebc736140338c461f09a1dab8c320261008101842635",YeJoon:"88401dad780d47f6b9cef7dc8400a0a820261008101855503",GyeongBeen:"ed286e64daa14ac9ba44e8293a59eed520261008101908364",EunSoo:"c6a2767102b440768e7d786740b8a75020261008101919913",GiWoong:"9f6a7f574f144a9791795d65967314ea20261008101931065",JooHeon:"15706097681740bcacafda385a114a7b20261008101944428",GyungHo:"e88476a0cc10401689d6b507bb4afe4a20261008101954963",EunChan:"996d33f27f724e16bf7d5a7669434a5e20261008102007477",EunSung:"56f376cc36014dc484ad16928a32db5520261008102020353"}).map(([m,h])=>({member:m,image:DEF_IMG(h),background:"#7A2635",collectionNo:"201Z",season:"Autumn26",class:"Event",collectionId:`Autumn26 ${m} 201Z`})),
+ ...Object.entries({SunJae:"2bdd6e96d06949f08bbefb19271977f520261109040024241",DoHyung:"5ef462e8805d4973aebca25d46cd910c20261109035551923",GyeongRyul:"cc8d8e259d1041c491e473db6961149320261109035042791",JiHoo:"79349693c18b4ae1b5d6c46c48dcb76a20261109040202214"}).map(([m,h])=>({member:m,image:DEF_IMG(h),background:"#507DD8",collectionNo:"232Z",season:"Autumn26",class:"Event",collectionId:`Autumn26 ${m} 232Z`}))];
 (async()=>{try{const res=await fetch("/api/objekts");if(!res.ok)throw 0;const j=await res.json();const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,"");const by={};for(const o of Object.values(j.members||{}))by[key(o.member)]=o;
+ for(const c of DEFAULTS)by[key(c.member)]=c;
  for(const m of Object.values(ALLBY)){const o=by[key(m.id)];if(o&&/^https:\/\//.test(o.image)){INFO[m.id]=o;const dv=(u,v)=>/imagedelivery\.net/.test(u)?u.replace(/[^/]+$/,v):u;IMG[m.id]={thumb:prox(o.image,300),mid:prox(o.image,600),full:prox(o.image,1200),dThumb:dv(o.image,"thumbnail"),dMid:dv(o.image,"2x")}}}
  LOADED=true;rerenderAll()}catch{}})();
 

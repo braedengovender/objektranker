@@ -4,8 +4,7 @@ import { GROUPS, groupOf } from "./_members.js";
 
 const POOL = /^[a-z0-9-]{1,32}$/;
 
-// Saves one finished ranking. The country is the one the visitor picked, falling back to
-// Vercel's IP country. A hashed IP (never the IP itself) limits each visitor to one
+// Saves one finished ranking. The country is Vercel's IP country. A hashed IP (never the IP itself) limits each visitor to one
 // submission a minute.
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
@@ -19,8 +18,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "invalid ranking" });
   }
   const ipCountry = String(req.headers["x-vercel-ip-country"] || "").toUpperCase();
-  const picked = String(body.country || "").toUpperCase();
-  const country = /^[A-Z]{2}$/.test(picked) ? picked : /^[A-Z]{2}$/.test(ipCountry) ? ipCountry : null;
+  // the country always comes from the visitor's connection; anything sent in the body is ignored
+  const country = /^[A-Z]{2}$/.test(ipCountry) ? ipCountry : null;
   const pool = POOL.test(String(body.pool)) ? body.pool : "all";
 
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
