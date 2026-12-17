@@ -1,0 +1,10 @@
+name: Scan Base chain
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 90 https://idntt-ranker.vercel.app/api/refresh
