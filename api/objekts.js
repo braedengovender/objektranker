@@ -1,12 +1,13 @@
-// Finds the newest idntt objekt for each member straight from the Base chain.
+// Finds the newest idntt objekt for each member from the Base chain.
 //
-// 1. Reads mint events (Transfer from the zero address) on COSMO's objekt contract,
-//    newest blocks first.
-// 2. Looks up each minted token's metadata on COSMO's public metadata endpoint
-//    (the same one Apollo's indexer uses).
+// 1. Asks the chain for the most recent mint on COSMO's objekt contract, to learn the
+//    newest token id. This needs only a handful of small RPC calls.
+// 2. Token ids are handed out in increasing order, so it then counts down from that id,
+//    reading each token's metadata from COSMO's public metadata endpoint (the one
+//    Apollo's indexer uses). No more RPC calls are needed for this part.
 // 3. Keeps the first idntt objekt it sees per member, i.e. the most recently minted one.
 //
-// The result is cached on Vercel's CDN for 6 hours, so the chain is only read a few times a day.
+// The result is cached on Vercel's CDN for 6 hours.
 
 export const config = { maxDuration: 60 };
 
@@ -17,39 +18,65 @@ const METADATA = "https://api.cosmo.fans/bff/v3/objekts/nft-metadata/";
 
 const RPC = process.env.BASE_RPC_URL || "https://mainnet.base.org";
 const MEMBERS_WANTED = Number(process.env.MEMBERS_WANTED || 24);
-const MAX_TOKENS = Number(process.env.MAX_TOKENS || 4000); // metadata lookups per run
-const MAX_BLOCKS = Number(process.env.MAX_BLOCKS || 43200 * 30); // ~30 days of Base blocks
-const CONCURRENCY = Number(process.env.CONCURRENCY || 16);
-const SKIP_CLASSES = new Set(["Unit", "Welcome", "Zero"]); // group / pair cards, not one member's photo
+const MAX_TOKENS = Number(process.env.MAX_TOKENS || 6000); // tokens to look at per refresh
+const CONCURRENCY = Number(process.env.CONCURRENCY || 12);
+const SKIP_CLASSES = new Set(["Unit", "Welcome", "Zero"]);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hex = (n) => "0x" + n.toString(16);
 
+// one JSON-RPC call, waiting and retrying when the node says "too many requests"
 async function rpc(method, params) {
-  const res = await fetch(RPC, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-  });
-  if (!res.ok) throw new Error(`rpc ${res.status}`);
-  const json = await res.json();
-  if (json.error) throw new Error(json.error.message || "rpc error");
-  return json.result;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const res = await fetch(RPC, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    });
+    if (res.status === 429) {
+      await sleep(1000 * (attempt + 1));
+      continue;
+    }
+    if (!res.ok) throw new Error(`rpc ${res.status}`);
+    const json = await res.json();
+    if (json.error) {
+      if (/rate|too many|exceeded/i.test(json.error.message || "")) {
+        await sleep(1000 * (attempt + 1));
+        continue;
+      }
+      throw new Error(json.error.message || "rpc error");
+    }
+    return json.result;
+  }
+  throw new Error("rpc 429 (rate limited, try again in a minute)");
 }
 
-// eth_getLogs over a block range, halving the range when the node says it's too big
-async function mintLogs(from, to) {
-  try {
-    return await rpc("eth_getLogs", [
-      { address: OBJEKT, topics: [TRANSFER, ZERO_TOPIC], fromBlock: hex(from), toBlock: hex(to) },
-    ]);
-  } catch (e) {
-    if (to - from < 10) throw e;
-    const mid = Math.floor((from + to) / 2);
-    const upper = await mintLogs(mid + 1, to);
-    const lower = await mintLogs(from, mid);
-    return upper.concat(lower);
+// newest minted token id: look back through recent blocks in small steps
+async function newestTokenId() {
+  const latest = parseInt(await rpc("eth_blockNumber", []), 16);
+  let span = 10; // Alchemy's free plan only allows 10-block log queries
+  let to = latest;
+  for (let step = 0; step < 40; step++) {
+    const from = Math.max(0, to - span + 1);
+    let logs;
+    try {
+      logs = await rpc("eth_getLogs", [
+        { address: OBJEKT, topics: [TRANSFER, ZERO_TOPIC], fromBlock: hex(from), toBlock: hex(to) },
+      ]);
+    } catch (e) {
+      if (span > 10 && /range|limit|block/i.test(e.message)) {
+        span = 10;
+        continue;
+      }
+      throw e;
+    }
+    if (logs.length) {
+      return logs.map((l) => BigInt(l.topics[3])).reduce((a, b) => (b > a ? b : a));
+    }
+    to = from - 1;
+    if (span < 500) span *= 2; // widen if the node allows it; falls back to 10 on error
   }
+  throw new Error("no recent mints found");
 }
 
 async function metadata(tokenId) {
@@ -57,7 +84,8 @@ async function metadata(tokenId) {
     try {
       const res = await fetch(METADATA + tokenId, { headers: { accept: "application/json" } });
       if (res.ok) return await res.json();
-      if (res.status === 404) return null; // COSMO sometimes has no metadata for a few seconds after a mint
+      if (res.status === 404) return null; // gap in token ids, or metadata not ready yet
+      if (res.status === 429) await sleep(1500 * (attempt + 1));
     } catch {}
     await sleep(300 * (attempt + 1));
   }
@@ -71,61 +99,49 @@ export default async function handler(req, res) {
   const deadline = started + 50_000;
   const members = {};
   let checked = 0;
-  let scannedBlocks = 0;
 
   try {
-    const latest = parseInt(await rpc("eth_blockNumber", []), 16);
-    const floor = latest - MAX_BLOCKS;
-    let chunk = Number(process.env.LOG_CHUNK || 2000);
-    let to = latest;
+    let id = await newestTokenId();
+    const newest = id;
 
-    scan: while (to > floor && Date.now() < deadline) {
-      const from = Math.max(to - chunk + 1, floor);
-      const logs = await mintLogs(from, to);
-      scannedBlocks += to - from + 1;
-      to = from - 1;
-
-      // newest token first
-      const ids = [...new Set(logs.map((l) => BigInt(l.topics[3])))]
-        .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))
-        .map(String);
-
-      for (let i = 0; i < ids.length; i += CONCURRENCY) {
-        if (Date.now() > deadline || checked >= MAX_TOKENS) break scan;
-        const batch = ids.slice(i, i + CONCURRENCY);
-        const metas = await Promise.all(batch.map(metadata));
-        metas.forEach((m, k) => {
-          if (!m) return;
-          checked++;
-          if (String(trait(m, "Artist")).toLowerCase() !== "idntt") return;
-          const cls = trait(m, "Class");
-          if (SKIP_CLASSES.has(cls)) return;
-          const member = trait(m, "Member");
-          if (!member || members[member.toLowerCase()]) return;
-          if (typeof m.image !== "string" || !m.image.startsWith("https://")) return;
-          members[member.toLowerCase()] = {
-            member,
-            collectionId: String(m.name || "").replace(/ #\d+$/, ""),
-            season: trait(m, "Season") || "",
-            collectionNo: trait(m, "Collection") || "",
-            class: cls || "",
-            image: m.image,
-            thumb: m.image.replace(/\/(4x|original)\//, "/thumbnail/"),
-            background: m.background_color || "",
-            tokenId: batch[k],
-          };
-        });
-        if (Object.keys(members).length >= MEMBERS_WANTED) break scan;
-      }
-      // few mints in this window: look further back per request
-      if (logs.length < 200) chunk = Math.min(chunk * 2, 20000);
+    while (checked < MAX_TOKENS && Date.now() < deadline && id > 0n) {
+      const batch = [];
+      for (let k = 0; k < CONCURRENCY && id > 0n; k++, id--) batch.push(id.toString());
+      const metas = await Promise.all(batch.map(metadata));
+      checked += batch.length;
+      metas.forEach((m, k) => {
+        if (!m) return;
+        if (String(trait(m, "Artist")).toLowerCase() !== "idntt") return;
+        const cls = trait(m, "Class");
+        if (SKIP_CLASSES.has(cls)) return;
+        const member = trait(m, "Member");
+        if (!member || members[member.toLowerCase()]) return;
+        if (typeof m.image !== "string" || !m.image.startsWith("https://")) return;
+        members[member.toLowerCase()] = {
+          member,
+          collectionId: String(m.name || "").replace(/ #\d+$/, ""),
+          season: trait(m, "Season") || "",
+          collectionNo: trait(m, "Collection") || "",
+          class: cls || "",
+          image: m.image,
+          thumb: m.image.replace(/\/(4x|original)\//, "/thumbnail/"),
+          background: m.background_color || "",
+          tokenId: batch[k],
+        };
+      });
+      if (Object.keys(members).length >= MEMBERS_WANTED) break;
     }
 
     res.setHeader("Cache-Control", "public, s-maxage=21600, stale-while-revalidate=86400");
     res.status(200).json({
       updatedAt: new Date().toISOString(),
       members,
-      stats: { found: Object.keys(members).length, tokensChecked: checked, scannedBlocks, ms: Date.now() - started },
+      stats: {
+        found: Object.keys(members).length,
+        newestToken: newest.toString(),
+        tokensChecked: checked,
+        ms: Date.now() - started,
+      },
     });
   } catch (e) {
     res.setHeader("Cache-Control", "no-store");
