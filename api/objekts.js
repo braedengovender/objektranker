@@ -33,19 +33,14 @@ async function rpc(method, params) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     });
-    if (res.status === 429) {
+    const json = await res.json().catch(() => null);
+    const message = json?.error?.message || "";
+    if (res.status === 429 || /rate|too many|exceeded|capacity/i.test(message)) {
       await sleep(1000 * (attempt + 1));
       continue;
     }
-    if (!res.ok) throw new Error(`rpc ${res.status}`);
-    const json = await res.json();
-    if (json.error) {
-      if (/rate|too many|exceeded/i.test(json.error.message || "")) {
-        await sleep(1000 * (attempt + 1));
-        continue;
-      }
-      throw new Error(json.error.message || "rpc error");
-    }
+    if (json?.error) throw new Error(message || `rpc ${res.status}`);
+    if (!res.ok || !json) throw new Error(`rpc ${res.status}${res.status === 401 || res.status === 403 ? " (check BASE_RPC_URL)" : ""}`);
     return json.result;
   }
   throw new Error("rpc 429 (rate limited, try again in a minute)");
@@ -55,8 +50,9 @@ async function rpc(method, params) {
 async function newestTokenId() {
   const latest = parseInt(await rpc("eth_blockNumber", []), 16);
   let span = 10; // Alchemy's free plan only allows 10-block log queries
+  let canWiden = true;
   let to = latest;
-  for (let step = 0; step < 40; step++) {
+  for (let step = 0; step < 150; step++) {
     const from = Math.max(0, to - span + 1);
     let logs;
     try {
@@ -64,8 +60,10 @@ async function newestTokenId() {
         { address: OBJEKT, topics: [TRANSFER, ZERO_TOPIC], fromBlock: hex(from), toBlock: hex(to) },
       ]);
     } catch (e) {
-      if (span > 10 && /range|limit|block/i.test(e.message)) {
+      if (span > 10) {
+        // the node refused the wider range: stay at 10 blocks from now on
         span = 10;
+        canWiden = false;
         continue;
       }
       throw e;
@@ -74,7 +72,7 @@ async function newestTokenId() {
       return logs.map((l) => BigInt(l.topics[3])).reduce((a, b) => (b > a ? b : a));
     }
     to = from - 1;
-    if (span < 500) span *= 2; // widen if the node allows it; falls back to 10 on error
+    if (canWiden && span < 500) span *= 2;
   }
   throw new Error("no recent mints found");
 }
