@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   try {
     const r = await supabase(`collection_index?select=season,collection_no,members&artist=eq.${artist}&members=gte.2&limit=5000`);
     if (!r.ok) throw new Error(`supabase ${r.status}`);
-    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
+    res.setHeader("Cache-Control", "public, s-maxage=10");
     res.status(200).json({ collections: await r.json() });
   } catch (e) {
     res.setHeader("Cache-Control", "no-store");

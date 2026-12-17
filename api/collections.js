@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     // the unit columns only exist after supabase-update-5.sql; fall back to the old columns without it
     const rows = (await read(base + ",members,unit_name", memberWide || filter)) || (await read(base, filter));
     if (!rows) throw new Error("supabase read failed");
-    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
+    res.setHeader("Cache-Control", "public, s-maxage=10");
     res.status(200).json({
       collections: rows.map((c) => ({ collectionId: c.collection_id, member: c.member, season: c.season, collectionNo: c.collection_no, class: c.class, image: c.image, background: c.background, ...(c.members ? { members: c.members.split(",") } : {}), ...(c.unit_name ? { unitName: c.unit_name } : {}) })),
     });
