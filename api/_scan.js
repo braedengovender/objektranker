@@ -155,8 +155,16 @@ export async function refresh(budgetMs = 50_000) {
     let backfill = state.backfill ? BigInt(state.backfill) : p1.lowest;
     if (!prevNewest) backfill = p1.lowest;
 
-    // 2. go further back through history with the time left, to find every collection
+    // 2. go further back through history with the time left, to find every collection.
+    // Each pass looks at every STRIDE-th token; when a pass reaches the first token, the next
+    // pass starts again from the newest one shifted by one, so over STRIDE passes every token
+    // gets looked at and even collections with very few copies are found.
     let p2 = { checked: 0 };
+    let pass = Number(state.pass || 0);
+    if (backfill <= STRIDE) {
+      pass = (pass + 1) % Number(STRIDE);
+      backfill = newest - BigInt(pass) + 1n;
+    }
     if (Date.now() < deadline && backfill > 1n) {
       p2 = await walk(backfill - 1n, 0n, deadline, keep, STRIDE);
       backfill = p2.lowest;
@@ -187,11 +195,12 @@ export async function refresh(budgetMs = 50_000) {
       body: JSON.stringify({
         newest: newest.toString(), // newest-first: a gap of older tokens is skipped, since only the latest matter
         backfill: backfill.toString(),
+        pass,
         scanned_at: new Date().toISOString(),
         running_until: new Date(0).toISOString(),
       }),
     });
-    return { updated: rows.map((r) => r.member), newCollections: coll.length, checked: p1.checked + p2.checked, scannedBackTo: backfill.toString(), stillMissing: missing(), ms: Date.now() - started };
+    return { updated: rows.map((r) => r.member), newCollections: coll.length, checked: p1.checked + p2.checked, scannedBackTo: backfill.toString(), pass, stillMissing: missing(), ms: Date.now() - started };
   } catch (e) {
     await supabase("scan_state?id=eq.1", { method: "PATCH", body: JSON.stringify({ running_until: new Date(0).toISOString() }) });
     throw e;

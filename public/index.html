@@ -23,7 +23,7 @@
 :root[data-theme=light]{color-scheme:light}
 
 *{box-sizing:border-box;min-width:0;border-color:var(--bd)}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:72px;overflow-y:scroll;scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.015em;line-height:1.15}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
@@ -122,6 +122,7 @@ nav.top .container{display:flex;align-items:center;gap:14px;height:56px;font-siz
 .bk-vl{position:absolute;top:94.044cqi;left:47.23cqi;height:29.077cqi;width:.222cqi;background:currentColor}.bk-qr{position:absolute;top:94.266cqi;left:47.452cqi;height:28.633cqi;width:28.91cqi;background:#fff}
 .bk-c{top:137.292cqi;left:5.079cqi;font-size:3.047cqi;letter-spacing:.02em}.bk-side{top:13.481cqi;left:88.004cqi;transform-origin:top left;transform:rotate(90deg);font-size:5.079cqi;font-weight:700}
 .bk-wm2{top:129.363cqi;left:87.211cqi;height:3.94cqi;width:11.08cqi;transform-origin:top left;transform:rotate(90deg)}
+.mf-b{display:block;text-align:left;width:100%;border-radius:0}.mf-b:hover{background:var(--muted)}.mf-b:hover b{color:var(--cosmoT)}
 .meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--bd)}.meta>div{padding:10px 8px;border-bottom:1px solid var(--bd)}.meta>div+div:not(:nth-child(3n+1)){border-left:1px solid var(--bd)}
 .meta span{display:block;font:600 10px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mf)}.meta b{display:block;font-weight:700;font-size:14px;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
 .sync{display:flex;align-items:center;gap:18px;margin:14px 0 18px}.sync b{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--cosmoT)}.sync p{margin:0;color:var(--mf)}
@@ -154,7 +155,7 @@ kbd{font:600 11px "JetBrains Mono",monospace;border:1px solid var(--bd);border-b
 .top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2.5vw,24px);max-width:640px;align-items:end}
 .top3>div:nth-child(1){order:2}.top3>div:nth-child(2){order:1;padding-top:12%}.top3>div:nth-child(3){order:3;padding-top:20%}
 .share{display:grid;gap:12px;padding:16px;margin-top:22px}
-.split{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;align-items:start}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}#podium{display:none}
 @media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div id="rkSetup" class="hero">
@@ -245,13 +246,14 @@ kbd{font:600 11px "JetBrains Mono",monospace;border:1px solid var(--bd);border-b
 
 <section class="view" id="v-objekts"><div class="container">
 <style>
-.filters{gap:8px;margin-bottom:10px}.sortw{position:relative}#sortBtn{min-width:150px;justify-content:space-between}#sortBtn span{color:var(--mf)}
+.filters{gap:8px;margin-bottom:10px}.sortw{position:relative}.sr{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none}.ddb{min-width:150px;justify-content:space-between}.ddb span{color:var(--mf)}.ddm{max-height:min(360px,60vh);overflow:auto}.ddb.set{border-color:var(--cosmo)}#sortBtn{min-width:150px;justify-content:space-between}#sortBtn span{color:var(--mf)}
 .smenu{position:absolute;z-index:30;top:46px;left:0;width:230px;padding:6px;border-radius:12px;background:var(--pop);border:1px solid var(--bd);box-shadow:0 16px 40px rgb(0 0 0/.35)}
 .smenu button{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:8px}.smenu button:hover,.smenu button:focus-visible{background:var(--muted)}.smenu b{font-size:14px;font-weight:700}.smenu small{grid-column:1;color:var(--mf);font-size:12px}.smenu i{grid-row:1/3;grid-column:2;width:7px;height:7px;border-radius:9px;background:var(--cosmo)}
-@media(max-width:520px){.smenu{left:auto;right:0}}.tog{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--in);border-radius:8px;font-size:14px;cursor:pointer;white-space:nowrap}.tog input{width:18px;height:18px;accent-color:var(--cosmo)}
-html.noband .ob .band,html.noband .face .band{display:none}.filters select,.filters input{min-width:0;flex:1 1 140px;max-width:220px}
+@media(max-width:600px){.smenu{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;max-height:60vh;overflow:auto;z-index:45;box-shadow:0 -10px 60px rgb(0 0 0/.5)}.smenu button{padding:12px}}.tog{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--in);border-radius:8px;font-size:14px;cursor:pointer;white-space:nowrap}.tog input{width:18px;height:18px;accent-color:var(--cosmo)}
+html.noband .ob .band,html.noband .face .band{display:none}.filters input{min-width:0;flex:1 1 200px;max-width:320px;text-overflow:ellipsis}
 .bc{position:relative;display:block;text-align:left;padding:0}.bc .cap{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font-size:12px;color:var(--mf)}.bc .cap b{color:var(--fg);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bc .cap span{flex:none;white-space:nowrap}.bc .cap b{flex:1;min-width:0}
-@media(max-width:600px){.bc .cap{flex-direction:column;gap:0}}
+
+.sk{animation:sk 1.2s ease-in-out infinite alternate}@keyframes sk{from{opacity:.45}to{opacity:1}}
 .pk{position:absolute;top:7px;left:7px;z-index:2;width:30px;height:30px;padding:0;border-radius:999px;background:rgb(0 0 0/.6);color:#fff;border:1px solid rgb(255 255 255/.55);display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .15s,transform .15s}.pk svg{width:16px;height:16px;display:block}
 @media (hover:hover){.bc .pk{opacity:0;transform:scale(.9)}.bc:hover .pk,.bc .pk:focus-visible,.bc .pk.on{opacity:1;transform:none}}
 .pk.on{background:var(--cosmo);border-color:var(--cosmo)}
@@ -260,7 +262,7 @@ html.noband .ob .band,html.noband .face .band{display:none}.filters select,.filt
 @media(max-width:520px){.tray .th{display:none}}
 </style>
 <div class="ph"><div><h1>Objekts</h1><p>Every objekt found on the Base chain so far. Tap one to flip it, or tap + to add it to a print sheet (up to 9, from any group).</p></div><span class="pill" id="objNote"></span></div>
-<div class="row filters"><select id="fMember" aria-label="Member"></select><select id="fSeason" aria-label="Season"></select><select id="fClass" aria-label="Class"></select><div class="sortw"><button class="btn" id="sortBtn" aria-haspopup="true" aria-expanded="false"></button><div class="smenu" id="sortMenu" role="menu" hidden></div></div><input type="text" id="fSearch" placeholder="Search: s1, id7, aaa, fco, 105Z…" aria-label="Search"><button class="btn" id="fClear" hidden>✕ Clear filters</button><button class="btn" id="fShare">Share link</button><label class="tog" id="bandTog"><input type="checkbox" id="bandOn" checked> idntt strip</label></div>
+<div class="row filters"><select id="fMember" class="sr" aria-hidden="true" tabindex="-1"></select><div class="sortw"><button class="btn ddb" data-dd="fMember" aria-haspopup="true" aria-expanded="false" aria-label="Member"></button><div class="smenu ddm" data-ddm="fMember" role="menu" hidden></div></div><select id="fSeason" class="sr" aria-hidden="true" tabindex="-1"></select><div class="sortw"><button class="btn ddb" data-dd="fSeason" aria-haspopup="true" aria-expanded="false" aria-label="Season"></button><div class="smenu ddm" data-ddm="fSeason" role="menu" hidden></div></div><select id="fClass" class="sr" aria-hidden="true" tabindex="-1"></select><div class="sortw"><button class="btn ddb" data-dd="fClass" aria-haspopup="true" aria-expanded="false" aria-label="Class"></button><div class="smenu ddm" data-ddm="fClass" role="menu" hidden></div></div><div class="sortw"><button class="btn" id="sortBtn" aria-haspopup="true" aria-expanded="false"></button><div class="smenu" id="sortMenu" role="menu" hidden></div></div><input type="text" id="fSearch" placeholder="Search e.g. s1, aaa, 105z" aria-label="Search"><button class="btn" id="fClear" hidden>✕ Clear filters</button><button class="btn" id="fShare">Share link</button><label class="tog" id="bandTog"><input type="checkbox" id="bandOn" checked> idntt strip</label></div>
 <p class="sm mf" id="obCount" style="margin:0 0 12px"></p>
 <div class="ogrid" id="og"></div>
 <div id="obEnd" style="height:1px"></div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="obMore" hidden>Show more</button></div>
@@ -283,6 +285,8 @@ footer.site b{color:var(--fg);font-weight:600}
 .fmts button{border:1px solid var(--in);border-radius:10px;padding:10px 12px;text-align:left;font-size:14px;font-weight:600}
 .fmts button:hover{background:var(--muted)}.fmts button.on{border-color:var(--cosmo);background:color-mix(in oklch,var(--cosmo) 12%,transparent)}
 .fmts small{display:block;color:var(--mf);font:500 12px "JetBrains Mono",monospace;margin-top:2px}
+#mm{z-index:55}.expick{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}.expick button{flex:none;width:44px;padding:0}
+.prev{position:relative;min-height:200px;align-items:center}.pbar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(280px,80%);text-align:center;font-size:13px;color:var(--fg)}.pbar-t{height:6px;border-radius:9px;background:var(--muted);overflow:hidden;margin-bottom:8px}.pbar-t i{display:block;height:100%;width:0;background:var(--cosmo);transition:width .2s}
 .prev{display:flex;justify-content:center;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:14px 0}
 .prev img{max-width:100%;max-height:50vh;border-radius:6px;box-shadow:0 8px 28px rgb(0 0 0/.35)}
 </style>
@@ -300,7 +304,8 @@ footer.site b{color:var(--fg);font-weight:600}
  <div class="mh"><h2 id="mT">Export image</h2><button class="btn ghost" id="mClose" aria-label="Close">✕</button></div>
  <div class="fmts" id="fmts"></div>
  <div class="row"><select id="fType" aria-label="File type"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select><select id="fTheme" aria-label="Style"><option value="dark">Dark</option><option value="light">Light</option><option value="cosmo">Cosmo violet</option></select></div>
- <div class="prev"><img id="prevImg" alt="Export preview"></div>
+ <div id="exPick" hidden><p class="sm mf" style="margin:12px 0 6px">Tap a member to change which objekt is used, then tap <b>Use on … cards</b>.</p><div class="expick" id="exPickL"></div></div>
+ <div class="prev"><img id="prevImg" alt="Export preview"><div class="pbar" id="pbar" hidden><div class="pbar-t"><i id="pbarI"></i></div><span id="pbarT">Loading images…</span></div></div>
  <div class="row"><button class="btn pri" id="mSave">Download</button><button class="btn" id="mCopy">Copy image</button><span class="sm mf" id="mMsg"></span></div>
 </div></div>
 
@@ -394,10 +399,10 @@ const renderRank=()=>{const S=R.sort;$("rkSetup").hidden=!!S;$("rkBattle").hidde
   const p=S.tb?99:Math.min(98,Math.round(S.done/Math.max(1,S.max)*100));$("prog").style.width=p+"%";$("progTxt").textContent=S.tb?`Tie-breaker · ${S.ties.length+1} left`:`Pick ${S.done+1}${S.ties.length?` · ${S.ties.length} tie${S.ties.length>1?"s":""} to revisit`:""}`;$("progPct").textContent=`${p}%`;
   $("tieBtn").textContent=S.tb?"Still a tie":"Tie";$("undoBtn").disabled=!R.undo.length;
   $("seeA").hidden=$("seeB").hidden=S.kind==="units";$("seeA").dataset.m=itemName(x);$("seeB").dataset.m=itemName(y);$("seeA").textContent=`See ${itemName(x)}'s objekts`;$("seeB").textContent=`See ${itemName(y)}'s objekts`;return}
- const r=S.res,isU=S.kind==="units",isC=!!S.items||isU;$("resTitle").textContent=isU?`Your ${GROUPS[G].name} unit ranking`:S.items?`Your ${S.title} ranking`:`Your ${GROUPS[G].name} ranking`;$("resSub").textContent=`${r.length} ${isU?"units":S.items?"objekts":"members"} ranked in ${S.done} picks · ${new Date(R.at||Date.now()).toLocaleDateString()}`;
+ const r=S.res,isU=S.kind==="units",isC=!!S.items||isU;$("resTitle").textContent=isU?`Your ${GROUPS[G].name} unit ranking`:S.items?`Your ${S.title} ranking`:S.poolName?`Your ${S.poolName} ranking`:`Your ${GROUPS[G].name} ranking`;$("resSub").textContent=`${r.length} ${isU?"units":S.items?"objekts":"members"} ranked in ${S.done} picks · ${new Date(R.at||Date.now()).toLocaleDateString()}`;
  $("shareBox").hidden=isC;$("toTiers").hidden=!!S.items;$("cmpBtn").hidden=isC;
  $("podium").innerHTML=r.slice(0,3).map((id,i)=>`<div>${gi(id,S.ranks[i],false,true)}</div>`).join("");
- $("rlist").innerHTML=r.map((id,i)=>gi(id,S.ranks[i])).join("");
+ $("rlist").innerHTML=r.map((id,i)=>gi(id,S.ranks[i],false,i<8)).join("");
  $("submitBtn").disabled=!!R.sent;toast($("submitMsg"),R.sent?"Submitted ✓":"")};
 const pick=side=>{const S=R.sort;if(!S||S.res)return;R.undo.push(JSON.stringify(S));S.done++;
  if(S.tb){const [x,y]=S.tb,L=S.list;const mv=(id,at)=>{L.splice(L.indexOf(id),1);L.splice(at,0,id)};
@@ -410,7 +415,7 @@ $("undoBtn").onclick=undo;$("undoRes").onclick=undo;
 const resetRank=()=>{R.sort=null;R.undo=[];R.sent=false;saveR();renderRank()};
 $("resetBtn").onclick=()=>{if($("resetBtn").dataset.arm){delete $("resetBtn").dataset.arm;$("resetBtn").textContent="Reset";resetRank()}else{$("resetBtn").dataset.arm=1;$("resetBtn").textContent="Tap again to reset";setTimeout(()=>{delete $("resetBtn").dataset.arm;$("resetBtn").textContent="Reset"},3000)}};
 $("again").onclick=resetRank;
-$("startBtn").onclick=async()=>{if(false){const se=$("cSeason").value,no=$("cNo").value;if(!se||!no)return;$("startBtn").disabled=true;try{const j=await (await fetch(`/api/collections?artist=${G}&season=${encodeURIComponent(se)}&no=${encodeURIComponent(no)}`)).json();const items={};for(const c of j.collections||[]){if(BY[c.member])items[c.collectionId]={...c,label:c.collectionNo}}const keys=Object.keys(items);if(keys.length<2){$("poolInfo").textContent="Not enough members have this objekt yet.";return}R.sort=newSort(keys);R.sort.items=items;R.sort.title=`${se} ${no}`}finally{$("startBtn").disabled=false}}else if(R.mode==="units"){const ks=unitKeys();if(ks.length<2)return;R.sort=newSort(ks);R.sort.kind="units"}else{R.sort=newSort(poolIds())}R.undo=[];R.sent=false;saveR();renderRank();scrollTo(0,0)};
+$("startBtn").onclick=async()=>{if(false){const se=$("cSeason").value,no=$("cNo").value;if(!se||!no)return;$("startBtn").disabled=true;try{const j=await (await fetch(`/api/collections?artist=${G}&season=${encodeURIComponent(se)}&no=${encodeURIComponent(no)}`)).json();const items={};for(const c of j.collections||[]){if(BY[c.member])items[c.collectionId]={...c,label:c.collectionNo}}const keys=Object.keys(items);if(keys.length<2){$("poolInfo").textContent="Not enough members have this objekt yet.";return}R.sort=newSort(keys);R.sort.items=items;R.sort.title=`${se} ${no}`}finally{$("startBtn").disabled=false}}else if(R.mode==="units"){const ks=unitKeys();if(ks.length<2)return;R.sort=newSort(ks);R.sort.kind="units"}else{R.sort=newSort(poolIds());const pn=R.pool!=="all"?POOLS.find(p=>p[0]===R.pool)?.[1]:null;if(pn)R.sort.poolName=pn}R.undo=[];R.sent=false;saveR();renderRank();scrollTo(0,0)};
 addEventListener("keydown",e=>{if(location.hash.slice(1)&&location.hash!=="#rank"||e.target.matches("input,select,textarea")||document.querySelector(".modal.on"))return;if(e.key==="ArrowLeft")pick(0);else if(e.key==="ArrowRight")pick(1);else if(e.key==="ArrowUp"||e.key==="ArrowDown"||e.key==="t")pick(2);else if(e.key==="z"||e.key==="Backspace")undo()});
 renderRank();
 
@@ -460,24 +465,28 @@ const drawCard=async(x,id,cx,cy,w,h)=>{if(String(id).startsWith("u:")){const u=u
  const cc=cc0,bc=cc.image?cc.background||m.c:m.c;if(cc.image&&m.g!=="idntt"){x.restore();return}const bw=w*.11,bh=h*.884,bx=cx+w-bw,by=cy+(h-bh)/2;x.fillStyle=bc;rr(x,bx,by,bw+2,bh,[bw*.31,0,0,bw*.31]);x.fill();if(bw>=7){x.fillStyle=txt(bc);x.translate(bx+bw/2,by);x.rotate(Math.PI/2);x.textBaseline="middle";x.font=`700 ${w*.049}px "DM Sans"`;x.fillText(cc.member,bw*.5,0);x.font=`600 ${w*.044}px "DM Sans"`;x.textAlign="center";x.fillText(cc.label,bh/2,0);x.textAlign="right";x.font=`800 ${w*.04}px "DM Sans"`;x.fillText(GROUPS[m.g]?.name||"",bh-bw*.5,0)}x.restore()};
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")};
 const fit=(n,W,H,ar,gap)=>{let best=0,bc=1;for(let c=1;c<=n;c++){const rws=Math.ceil(n/c);const w=Math.min((W-gap*(c-1))/c,((H-gap*(rws-1))/rws)/ar);if(w>best){best=w;bc=c}}return {w:best,h:best*ar,c:bc}};
-const render=async()=>{const [,label,W,H]=FMT.find(f=>f[0]===EX.fmt);const th=THEMES[$("fTheme").value];const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");try{await Promise.all(['700 40px "DM Sans"','800 40px "DM Sans"','500 20px "DM Sans"','600 20px "DM Sans"','700 40px "JetBrains Mono"'].map(f=>document.fonts.load(f)))}catch{}x.fillStyle=th.bg;x.fillRect(0,0,W,H);const P=Math.round(W*.05),wide=W>H;
- const title=EX.kind==="tiers"?`My ${GROUPS[G].name} ${TM==="units"?"unit ":""}tier list`:R.sort?.kind==="units"?`My ${GROUPS[G].name} unit ranking`:R.sort?.items?`My ${R.sort.title} ranking`:`My ${GROUPS[G].name} ranking`;const ts=wide?56:Math.round(W*.062);
+let PROG={n:0,t:1},RTOK=0;
+const tick=()=>{PROG.n++;const p=Math.round(PROG.n/PROG.t*100);$("pbarI").style.width=p+"%";$("pbarT").textContent=`Rendering ${PROG.n} of ${PROG.t}`};
+const render=async()=>{PROG={n:0,t:Math.max(1,EX.kind==="tiers"?T.tiers.reduce((a,t)=>a+t.items.length,0):(R.sort?.res||[]).length)};$("pbarI").style.width="0%";$("pbarT").textContent="Loading images…";const [,label,W,H]=FMT.find(f=>f[0]===EX.fmt);const th=THEMES[$("fTheme").value];const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");try{await Promise.all(['700 40px "DM Sans"','800 40px "DM Sans"','500 20px "DM Sans"','600 20px "DM Sans"','700 40px "JetBrains Mono"'].map(f=>document.fonts.load(f)))}catch{}x.fillStyle=th.bg;x.fillRect(0,0,W,H);const P=Math.round(W*.05),wide=W>H;
+ const title=EX.kind==="tiers"?`My ${GROUPS[G].name} ${TM==="units"?"unit ":""}tier list`:R.sort?.kind==="units"?`My ${GROUPS[G].name} unit ranking`:R.sort?.items?`My ${R.sort.title} ranking`:R.sort?.poolName?`My ${R.sort.poolName} ranking`:`My ${GROUPS[G].name} ranking`;const ts=wide?56:Math.round(W*.062);
  x.fillStyle=th.ink;x.textBaseline="top";x.font=`700 ${ts}px "DM Sans"`;x.fillText(title,P,P);
  x.fillStyle=th.mute;x.font=`500 ${Math.round(ts*.36)}px "DM Sans"`;x.fillText(new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})+" · objekt ranker",P,P+ts*1.08);
  const top=P+ts*1.08+ts*.6,bot=H-P,AW=W-2*P,AH=bot-top;
  if(EX.kind==="tiers"){const tiers=T.tiers;const n=tiers.length||1;const g=Math.round(W*.008);const rh=(AH-g*(n-1))/n;const lw=Math.min(rh,AW*.16);
   for(let i=0;i<n;i++){const t=tiers[i],y=top+i*(rh+g);x.fillStyle=th.row;rr(x,P,y,AW,rh,14);x.fill();x.fillStyle=t.c;rr(x,P,y,lw,rh,14);x.fill();x.fillStyle="#111";x.textAlign="center";x.textBaseline="middle";let fs=Math.min(lw*.42,rh*.5);x.font=`900 ${fs}px "DM Sans"`;while(x.measureText(t.l).width>lw*.86&&fs>12){fs-=2;x.font=`900 ${fs}px "DM Sans"`}x.fillText(t.l,P+lw/2,y+rh/2);x.textAlign="left";
-   const ip=Math.max(6,rh*.06),iw=AW-lw-ip*2,ih=rh-ip*2;if(!t.items.length)continue;const f=fit(t.items.length,iw,ih,1.545,ip*.8);for(let k=0;k<t.items.length;k++){const c=k%f.c,r=Math.floor(k/f.c);await drawCard(x,t.items[k],P+lw+ip+c*(f.w+ip*.8),y+ip+r*(f.h+ip*.8),f.w,f.h)}}}
+   const ip=Math.max(6,rh*.06),iw=AW-lw-ip*2,ih=rh-ip*2;if(!t.items.length)continue;const f=fit(t.items.length,iw,ih,1.545+.24,ip*.8);for(let k=0;k<t.items.length;k++){const c=k%f.c,r=Math.floor(k/f.c),cx=P+lw+ip+c*(f.w+ip*.8),cy=y+ip+r*(f.h+ip*.8),chh=f.w*1.545;await drawCard(x,t.items[k],cx,cy,f.w,chh);const nm=itemName(t.items[k]);let fs=Math.max(8,f.w*.15);x.font=`700 ${fs}px "DM Sans"`;while(x.measureText(nm).width>f.w*1.04&&fs>7){fs-=.5;x.font=`700 ${fs}px "DM Sans"`}x.fillStyle=th.ink;x.textAlign="center";x.textBaseline="top";x.fillText(nm,cx+f.w/2,cy+chh+f.w*.04);x.textAlign="left";tick()}}}
  else{const r=R.sort?.res||[];const n=r.length;const g=Math.round(W*.014);const lh=Math.round(W*(wide?.015:.024));const lab=lh*1.6;let best={w:0,c:1};
   for(let c=1;c<=n;c++){const rows=Math.ceil(n/c);const w=Math.min((AW-g*(c-1))/c,((AH-g*(rows-1))/rows-lab)/1.545);if(w>best.w)best={w,c}}
   const cw=best.w,ch=cw*1.545,cols=best.c,rows=Math.ceil(n/cols);const ox=P+(AW-(cols*cw+(cols-1)*g))/2,oy=top+(AH-(rows*(ch+lab)+(rows-1)*g))/2;
-  for(let k=0;k<n;k++){const cx=ox+(k%cols)*(cw+g),cy=oy+Math.floor(k/cols)*(ch+lab+g);await drawCard(x,r[k],cx,cy,cw,ch);
+  for(let k=0;k<n;k++){const cx=ox+(k%cols)*(cw+g),cy=oy+Math.floor(k/cols)*(ch+lab+g);await drawCard(x,r[k],cx,cy,cw,ch);tick();
    const bs=Math.max(20,cw*.26),bx=cx+cw*.06,by=cy+cw*.06;x.fillStyle=(R.sort.ranks?.[k]??k+1)<=3?"#7c3aed":"#000";rr(x,bx,by,bs,bs,bs/2);x.fill();x.fillStyle="#fff";x.font=`800 ${bs*.55}px "DM Sans"`;x.textAlign="center";x.textBaseline="middle";x.fillText(R.sort.ranks?.[k]??k+1,bx+bs/2,by+bs/2+1);
    x.fillStyle=th.ink;let fs=lh;x.font=`700 ${fs}px "DM Sans"`;while(x.measureText(itemName(r[k])).width>cw+g*.8&&fs>9){fs--;x.font=`700 ${fs}px "DM Sans"`}x.textBaseline="top";x.fillText(itemName(r[k]),cx+cw/2,cy+ch+lh*.3);x.textAlign="left"}}
  return cv};
 let lastBlob=null;
-const preview=async()=>{toast($("mMsg"),"Rendering…");$("fmts").innerHTML=FMT.map(f=>`<button data-f="${f[0]}" class="${f[0]===EX.fmt?"on":""}">${f[1]}<small>${f[2]}×${f[3]}</small></button>`).join("");const cv=await render();const ty="image/"+$("fType").value;lastBlob=await new Promise(r=>cv.toBlob(r,ty,.92));const old=$("prevImg").src;$("prevImg").src=URL.createObjectURL(lastBlob);if(old.startsWith("blob:"))URL.revokeObjectURL(old);toast($("mMsg"),"Or long-press / right-click the preview to save.")};
-const openEx=k=>{EX.kind=k;$("mT").textContent=k==="tiers"?"Export tier list":"Export ranking";$("modal").classList.add("on");preview()};
+const preview=async()=>{const tok=++RTOK;toast($("mMsg"),"");$("pbar").hidden=false;$("prevImg").style.opacity=".25";$("fmts").innerHTML=FMT.map(f=>`<button data-f="${f[0]}" class="${f[0]===EX.fmt?"on":""}">${f[1]}<small>${f[2]}×${f[3]}</small></button>`).join("");const cv=await render();if(tok!==RTOK)return;const ty="image/"+$("fType").value;lastBlob=await new Promise(r=>cv.toBlob(r,ty,.92));const old=$("prevImg").src;$("prevImg").src=URL.createObjectURL(lastBlob);if(old.startsWith("blob:"))URL.revokeObjectURL(old);$("pbar").hidden=true;$("prevImg").style.opacity="";toast($("mMsg"),"Or long-press / right-click the preview to save.")};
+const exIds=()=>(EX.kind==="tiers"?T.tiers.flatMap(t=>t.items):R.sort?.res||[]).filter(id=>BY[id]);
+const paintPick=()=>{const ids=exIds();$("exPick").hidden=!ids.length;$("exPickL").innerHTML=ids.map(id=>`<button data-see data-m="${id}" title="Change ${esc(id)}'s objekt">${ob(id)}</button>`).join("")};
+const openEx=k=>{EX.kind=k;$("mT").textContent=k==="tiers"?"Export tier list":"Export ranking";paintPick();$("modal").classList.add("on");preview()};
 $("tExp").onclick=()=>openEx("tiers");$("expRank").onclick=()=>openEx("rank");
 $("fmts").onclick=e=>{const b=e.target.closest("button");if(b){EX.fmt=b.dataset.f;preview()}};
 try{if(!document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp"))$("fType").querySelector('option[value="webp"]')?.remove()}catch{}
@@ -511,7 +520,7 @@ const OBJ="0xfff1b07ea8439d571c35dd36e942c66e3f63f56c";
 const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 let BROWSE={},BLIST=[],BSHOW=60,PRINT=LS0("print")||[];
 const renderO=()=>{if(location.hash==="#objekts"||BROWSE[G])loadBrowse()};
-const loadBrowse=async()=>{if(!BROWSE[G]){$("obCount").textContent="Loading objekts…";$("og").innerHTML="";try{const j=await (await fetch("/api/collections?artist="+G)).json();BROWSE[G]=(j.collections||[]).filter(c=>BY[c.member]&&/^https:\/\//.test(c.image)).map(c=>({...c,label:c.collectionNo}))}catch{$("obCount").textContent="Couldn't load objekts right now.";return}}fillFilters();if(URLF&&(!URLF.g||URLF.g===G)){[["member","fMember"],["season","fSeason"],["class","fClass"]].forEach(([k,id])=>{if(URLF[k])$(id).value=URLF[k]});$("fSearch").value=URLF.q;if(SORTFN[URLF.sort]){SORT=URLF.sort;paintSort()}URLF=null}renderBrowse()};
+const loadBrowse=async()=>{if(!BROWSE[G]){$("obCount").textContent="Loading objekts…";$("og").innerHTML=Array(12).fill('<div class="bc"><span class="obw"><span class="ob sk"></span></span></div>').join("");try{const j=await (await fetch("/api/collections?artist="+G)).json();BROWSE[G]=(j.collections||[]).filter(c=>BY[c.member]&&/^https:\/\//.test(c.image)).map(c=>({...c,label:c.collectionNo}))}catch{$("obCount").textContent="Couldn't load objekts right now.";return}}fillFilters();if(URLF&&(!URLF.g||URLF.g===G)){[["member","fMember"],["season","fSeason"],["class","fClass"]].forEach(([k,id])=>{$(id).value=URLF[k]||""});$("fSearch").value=URLF.q||"";BSHOW=60;if(SORTFN[URLF.sort]){SORT=URLF.sort;paintSort()}URLF=null}renderBrowse()};
 const fillFilters=()=>{const L=BROWSE[G]||[];const keep=(id,html)=>{const v=$(id).value;$(id).innerHTML=html;if([...$(id).options].some(o=>o.value===v))$(id).value=v};
  keep("fMember",`<option value="">All members</option>`+M.map(m=>`<option value="${m.id}">${esc(m.id)}</option>`).join(""));
  keep("fSeason",`<option value="">All seasons</option>`+[...new Set(L.map(c=>c.season))].sort((a,b)=>seasonKey(b)-seasonKey(a)).map(s=>`<option>${esc(s)}</option>`).join(""));
@@ -526,6 +535,10 @@ const SORTFN={new:(a,b)=>seasonKey(b.season)-seasonKey(a.season)||noNum(b.collec
  hi:(a,b)=>noNum(b.collectionNo)-noNum(a.collectionNo)||seasonKey(b.season)-seasonKey(a.season)||mno(a)-mno(b),
  first:(a,b)=>mno(a)-mno(b)||seasonKey(b.season)-seasonKey(a.season)||noNum(b.collectionNo)-noNum(a.collectionNo),
  last:(a,b)=>mno(b)-mno(a)||seasonKey(b.season)-seasonKey(a.season)||noNum(b.collectionNo)-noNum(a.collectionNo)};
+const paintDD=()=>document.querySelectorAll(".ddb").forEach(b=>{const s=$(b.dataset.dd),o=s.options[s.selectedIndex];b.innerHTML=`${esc(o?o.textContent:"")} <span>▾</span>`;b.classList.toggle("set",!!s.value);document.querySelector(`[data-ddm="${b.dataset.dd}"]`).innerHTML=[...s.options].map(op=>`<button role="menuitem" data-v="${esc(op.value)}"><b>${esc(op.textContent)}</b>${op.value===s.value?"<i></i>":""}</button>`).join("")});
+document.addEventListener("click",e=>{const b=e.target.closest(".ddb");document.querySelectorAll(".ddm").forEach(m=>{if(!b||m.dataset.ddm!==b.dataset.dd)m.hidden=true});if(b){const m=document.querySelector(`[data-ddm="${b.dataset.dd}"]`);m.hidden=!m.hidden;b.setAttribute("aria-expanded",String(!m.hidden));if(!m.hidden)(m.querySelector("i")?.parentElement||m.querySelector("button"))?.focus();return}
+ const o=e.target.closest(".ddm [data-v]");if(o){const id=o.closest(".ddm").dataset.ddm;$(id).value=o.dataset.v;$(id).dispatchEvent(new Event("change"));paintDD();document.querySelector(`[data-dd="${id}"]`).focus()}});
+addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".ddm").forEach(m=>m.hidden=true)});
 const paintSort=()=>{$("sortBtn").innerHTML=`${esc(SORTS.find(s=>s[0]===SORT)[1])} <span>▾</span>`;$("sortMenu").innerHTML=SORTS.map(([k,n,d])=>`<button role="menuitem" data-s="${k}"><b>${n}</b><small>${d}</small>${k===SORT?"<i></i>":""}</button>`).join("")};
 const closeSort=()=>{$("sortMenu").hidden=true;$("sortBtn").setAttribute("aria-expanded","false")};
 $("sortBtn").onclick=e=>{e.stopPropagation();const o=$("sortMenu").hidden;$("sortMenu").hidden=!o;$("sortBtn").setAttribute("aria-expanded",String(o));if(o)$("sortMenu").querySelector("button")?.focus()};
@@ -544,9 +557,9 @@ const matcher=raw=>{const t=raw.toLowerCase();const mem=Object.values(ALLBY).fin
 const searchFn=q=>{let s=q.toLowerCase().trim();const tests=[];for(const k of Object.keys(UNIT_ALIAS).filter(k=>k.includes(" ")).sort((a,b)=>b.length-a.length))if(s.includes(k)){tests.push(matcher(k));s=s.replace(k," ")}s.split(/\s+/).filter(Boolean).forEach(w=>tests.push(matcher(w)));return c=>tests.every(f=>f(c))};
 const renderBrowse=()=>{const L=BROWSE[G]||[],mm=$("fMember").value,se=$("fSeason").value,cl=$("fClass").value,q=$("fSearch").value.trim().toLowerCase(),sf=q?searchFn(q):null;
  BLIST=L.filter(c=>(!mm||c.member===mm)&&(!se||c.season===se)&&(!cl||c.class===cl)&&(!q||sf(c)));
- BLIST.sort(SORTFN[SORT]);$("fClear").hidden=!(mm||se||cl||q||SORT!=="new");
+ BLIST.sort(SORTFN[SORT]);paintDD();$("bandTog").hidden=G!=="idntt";$("fClear").hidden=!(mm||se||cl||q||SORT!=="new");
  $("objNote").textContent=`${L.length} objekts found so far`;$("obCount").textContent=L.length?`${BLIST.length} objekt${BLIST.length===1?"":"s"}`:"No objekts found yet — the site is still scanning the chain.";
- const cell=(c,i)=>`<div class="bc"><button class="pk${inPrint(c)?" on":""}" data-pk="${i}" aria-label="Add to print sheet">${inPrint(c)?CHECK:PLUS}</button><button class="mc" data-bi="${i}" style="width:100%">${objCard(c)}</button><div class="cap"><b>${esc(c.member)}</b><span>${esc(c.collectionNo)} · ${esc(c.season)}</span></div></div>`;BCELL=cell;
+ const cell=(c,i)=>`<div class="bc"><button class="pk${inPrint(c)?" on":""}" data-pk="${i}" aria-label="Add to print sheet">${inPrint(c)?CHECK:PLUS}</button><button class="mc" data-bi="${i}" style="width:100%">${objCard(c)}</button><div class="cap"><b>${esc(c.member)}</b><span>${esc(c.collectionNo)}</span></div></div>`;BCELL=cell;
  $("og").innerHTML=BLIST.slice(0,BSHOW).map(cell).join("");
  $("obMore").hidden=BLIST.length<=BSHOW||!!IO;saveFilterURL()};
 let BCELL=null,URLF=null;
@@ -567,9 +580,7 @@ addEventListener("hashchange",()=>{if(location.hash==="#objekts")loadBrowse()});
 /* print sheet */
 const pkey=c=>c.collectionId||c.member+c.collectionNo;
 const inPrint=c=>PRINT.some(x=>pkey(x)===pkey(c));
-const savePrint=()=>{LS.set("print",PRINT);renderTray();
-const applyBand=()=>{const on=LS.get("band",true);document.documentElement.classList.toggle("noband",!on);$("bandOn").checked=on;$("pdStrip").checked=on};
-$("bandOn").onchange=e=>{LS.set("band",e.target.checked);applyBand()};applyBand();if(BROWSE[G]&&location.hash==="#objekts")renderBrowse();if(OD)paintPrintBtn()};
+const savePrint=()=>{LS.set("print",PRINT);renderTray();if(BROWSE[G]&&location.hash==="#objekts")renderBrowse();if(OD)paintPrintBtn()};
 const togglePrint=c=>{if(!c)return;if(inPrint(c))PRINT=PRINT.filter(x=>pkey(x)!==pkey(c));else if(PRINT.length>=9){$("trayN").textContent="9 max — remove one first";return}else PRINT.push({member:c.member,image:c.image,background:c.background,collectionNo:c.collectionNo,season:c.season,class:c.class,collectionId:c.collectionId,label:c.collectionNo});savePrint()};
 const renderTray=()=>{$("tray").hidden=!PRINT.length;$("trayTh").innerHTML=PRINT.map(c=>objCard(c)).join("");$("trayN").textContent=`${PRINT.length}/9`};
 $("trayClear").onclick=()=>{PRINT=[];savePrint()};
@@ -593,7 +604,7 @@ const openMember=async id=>{const m=BY[id];if(!m)return;$("mmT").textContent=`${
  try{const list=COLL[id]||(COLL[id]=(await (await fetch("/api/collections?member="+encodeURIComponent(id))).json()).collections||[]);
   SHEET=[...list].sort((a,b)=>seasonKey(b.season)-seasonKey(a.season)||String(b.collectionNo).localeCompare(String(a.collectionNo),undefined,{numeric:true})).map(c=>({...c,member:m.id,label:c.collectionNo}));
   $("mmSub").textContent=SHEET.length?`${SHEET.length} objekt${SHEET.length>1?"s":""} found on the Base chain so far · tap one to flip it`:"No objekts found for this member yet — the site is still scanning the chain.";
-  setTimeout(markUsed);$("mmGrid").innerHTML=SHEET.map((c,i)=>`<button class="mc" data-c="${i}" aria-label="${esc(c.collectionNo)} ${esc(c.season)}">${objCard(c)}<span class="cap"><b>${esc(c.collectionNo)}</b> · ${esc(c.season)} · ${esc(c.class)}</span></button>`).join("")}
+  setTimeout(markUsed);$("mmGrid").innerHTML=SHEET.map((c,i)=>`<button class="mc" data-c="${i}" aria-label="${esc(c.collectionNo)} ${esc(c.season)}">${objCard(c)}<span class="cap"><b>${esc(c.collectionNo)}</b></span></button>`).join("")}
  catch{$("mmSub").textContent="Couldn't load objekts right now."}};
 $("mmGrid").addEventListener("click",e=>{const b=e.target.closest(".mc");if(b)openObjekt(SHEET[+b.dataset.c])});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-see]");if(!t||!t.dataset.m)return;if(t.closest(".chip"))return;e.preventDefault();e.stopPropagation();openMember(t.dataset.m)},true);
@@ -627,13 +638,16 @@ sc.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefa
 const openObjekt=c=>{if(!c)return;flip.rot=0;flip.tilt=0;
  $("fFront").innerHTML=`<img src="${esc(prox(c.image,1200))}" data-f="${esc(c.image)}" alt="${esc(c.member+" "+c.collectionNo)}" draggable="false">${ALLBY[c.member]?.g!=="idntt"?"":`<span class="band"><span style="background:${c.background||"#888"};color:${txt(c.background||"#888")}"><b>${esc(c.member)}</b><em>${esc(c.collectionNo)}</em>${logoI(ALLBY[c.member]?.g)}</span></span>`}`;
  $("fBack").innerHTML=backHTML(c);applyFlip();
- $("odMeta").innerHTML=[["Artist",GROUPS[ALLBY[c.member]?.g]?.name||""],["Member",c.member],["Season",c.season],["Class",c.class],["Number",c.collectionNo],["Collection",c.collectionId||`${c.season} ${c.member} ${c.collectionNo}`]].map(([k,v])=>`<div><span>${k}</span><b>${esc(v||"—")}</b></div>`).join("");
+ const gk=ALLBY[c.member]?.g;const F=[["Artist",GROUPS[gk]?.name||"",{}],["Member",c.member,{member:c.member}],["Season",c.season,{season:c.season}],["Class",c.class,{class:c.class}],["Number",c.collectionNo,{q:String(c.collectionNo).toLowerCase()}],["Collection",c.collectionId||`${c.season} ${c.member} ${c.collectionNo}`,{member:c.member,season:c.season,q:String(c.collectionNo).toLowerCase()}]];
+ $("odMeta").innerHTML=F.map(([k,v,f],i)=>`<button class="mf-b" data-mf="${i}" title="Show objekts with this ${k.toLowerCase()}"><span>${k}</span><b>${esc(v||"—")}</b></button>`).join("");
+ $("odMeta").onclick=e=>{const b=e.target.closest("[data-mf]");if(!b)return;const f=F[+b.dataset.mf][2];goFilter({g:gk,member:"",season:"",class:"",q:"",...f})};
  OD=c;paintUse();paintPrintBtn();$("od").classList.add("on");sc.focus({preventScroll:true})};
 let OD=null;
+const goFilter=f=>{$("od").classList.remove("on");$("mm").classList.remove("on");$("modal").classList.remove("on");URLF={sort:"",...f};if(f.g&&f.g!==G)switchGroup(f.g);if(location.hash!=="#objekts")location.hash="objekts";else loadBrowse();scrollTo(0,0)};
 const paintUse=()=>{const on=OD&&CHOSEN[OD.member]?.collectionId===OD.collectionId;$("odUse").textContent=on?"✓ On your cards · use newest":`Use on ${OD?.member}'s cards`;$("odUse").classList.toggle("cosmo",!on)};
 const paintPrintBtn=()=>{const on=OD&&inPrint(OD);$("odPrint").textContent=on?"✓ In print sheet":"+ Print"};
 $("odPrint").onclick=()=>{if(OD)togglePrint(OD)};
-$("odUse").onclick=()=>{if(!OD)return;if(CHOSEN[OD.member]?.collectionId===OD.collectionId)delete CHOSEN[OD.member];else CHOSEN[OD.member]={member:OD.member,image:OD.image,background:OD.background,label:OD.collectionNo,season:OD.season,class:OD.class,collectionNo:OD.collectionNo,collectionId:OD.collectionId};LS.set("chosen",CHOSEN);paintUse();rerenderAll();if($("mm").classList.contains("on")&&SHEET.length)markUsed()};
+$("odUse").onclick=()=>{if(!OD)return;if(CHOSEN[OD.member]?.collectionId===OD.collectionId)delete CHOSEN[OD.member];else CHOSEN[OD.member]={member:OD.member,image:OD.image,background:OD.background,label:OD.collectionNo,season:OD.season,class:OD.class,collectionNo:OD.collectionNo,collectionId:OD.collectionId};LS.set("chosen",CHOSEN);paintUse();rerenderAll();if($("modal").classList.contains("on")){paintPick();preview()}if($("mm").classList.contains("on")&&SHEET.length)markUsed()};
 const markUsed=()=>document.querySelectorAll("#mmGrid .mc").forEach(b=>b.classList.toggle("used",CHOSEN[SHEET[+b.dataset.c]?.member]?.collectionId===SHEET[+b.dataset.c]?.collectionId));
 $("odClose").onclick=()=>{$("od").classList.remove("on");$("mm").classList.remove("on")};$("odBack").onclick=()=>$("od").classList.remove("on");
 $("od").onclick=e=>{if(e.target===$("od"))$("od").classList.remove("on")};
@@ -679,7 +693,9 @@ const isDark=()=>document.documentElement.dataset.theme?document.documentElement
 const paintTheme=()=>{const d=isDark();$("themeBtn").innerHTML=d?SUN:MOON;$("themeBtn").title=d?"Light mode":"Dark mode";const c=d?"#121216":"#fcfcfd";$("tc1").content=c;$("tc2").content=c};
 $("themeBtn").onclick=()=>{const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;LS.set("theme",t);paintTheme()};
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",paintTheme);paintTheme();
-const hot=window.claude?.hot;
+const applyBand=()=>{const on=LS.get("band",true);document.documentElement.classList.toggle("noband",!on);$("bandOn").checked=on;$("pdStrip").checked=on};
+$("bandOn").onchange=e=>{LS.set("band",e.target.checked);applyBand()};applyBand();
+
 }
 </script>
 </body>

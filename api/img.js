@@ -21,7 +21,7 @@ async function download(url) {
   let status = 0;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const r = await fetch(url, { headers: { "user-agent": "idntt-ranker (objekt image resizer)" } });
+      const r = await fetch(url, { headers: { "user-agent": "objekt-ranker (objekt image resizer)" } });
       status = r.status;
       if (r.ok) return { bytes: Buffer.from(await r.arrayBuffer()), type: r.headers.get("content-type") || "" };
       if (![408, 425, 429, 500, 502, 503, 504].includes(r.status)) break;

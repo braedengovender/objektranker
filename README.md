@@ -19,9 +19,7 @@ Objekts are digital photocards stored on the Base blockchain. The site reads the
 
 ## What runs it (all free)
 
-- **Vercel Analytics** counts visitors.
-
-- **Vercel** hosts the site.
+- **Vercel** hosts the site, and **Vercel Analytics** counts visitors.
 - **Supabase** stores the rankings and the objekt list.
 - **Alchemy** connects the site to the blockchain.
 - **GitHub** holds the files and runs the 5-minute check.
@@ -32,6 +30,10 @@ Edit or upload files in the GitHub repo. Vercel updates the live site by itself 
 
 To check for new objekts straight away instead of waiting, open `objektranker.vercel.app/api/refresh`.
 
+## Setting up the database from scratch
+
+In Supabase's SQL Editor, run `supabase.sql`, then `supabase-update.sql`, `supabase-update-2.sql`, `supabase-update-3.sql` and `supabase-update-4.sql`, in that order.
+
 ## Settings kept in Vercel
 
 These are saved under Settings → Environment Variables. Never share them.
@@ -39,3 +41,7 @@ These are saved under Settings → Environment Variables. Never share them.
 - `SUPABASE_URL` and `SUPABASE_SECRET_KEY`: connect the site to the database
 - `BASE_RPC_URL`: the Alchemy link
 - `HASH_SALT`: any random words, used to stop people spamming rankings
+
+## Credits
+
+Made by Braeden Govender. Fan-made, and not affiliated with MODHAUS or COSMO. Parts are adapted from Apollo (MIT licence), see `NOTICE.md`.
