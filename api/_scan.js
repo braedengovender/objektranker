@@ -16,7 +16,8 @@ const ZERO_TOPIC = "0x" + "0".repeat(64);
 const METADATA = "https://api.cosmo.fans/bff/v3/objekts/nft-metadata/";
 const RPC = process.env.BASE_RPC_URL || "https://mainnet.base.org";
 const CONCURRENCY = Number(process.env.CONCURRENCY || 24);
-const SKIP_CLASSES = new Set(["Unit", "Welcome", "Zero"]);
+const SKIP_CLASSES = new Set(["Unit", "Welcome", "Zero"]); // not used for a member's main card
+const STRIDE = BigInt(process.env.BACKFILL_STRIDE || 15); // going back through history, look at every Nth token
 export const MEMBERS = "DoHun HeeJu SunJae TaeIn JaeYoung JuHo JiWoon HwanHee CheongMyeong Towa KyuHyuk NuRi SeongJun YeJoon GyeongBeen EunSoo GiWoong JooHeon GyungHo EunChan EunSung DoHyung GyeongRyul JiHoo".split(" ");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -80,7 +81,7 @@ async function metadata(tokenId) {
 function toRow(m, tokenId) {
   if (String(trait(m, "Artist")).toLowerCase() !== "idntt") return null;
   const cls = trait(m, "Class");
-  if (SKIP_CLASSES.has(cls)) return null;
+  if (cls === "Unit") return null;
   const member = trait(m, "Member");
   if (!member || typeof m.image !== "string" || !m.image.startsWith("https://")) return null;
   return {
@@ -96,17 +97,17 @@ function toRow(m, tokenId) {
 }
 
 // walk token ids downward from `start` (inclusive) to `stop` (exclusive) until the deadline
-async function walk(start, stop, deadline, onRow) {
+async function walk(start, stop, deadline, onRow, step = 1n) {
   let id = start, checked = 0;
   while (id > stop && Date.now() < deadline) {
     const batch = [];
-    for (let k = 0; k < CONCURRENCY && id > stop; k++, id--) batch.push(id);
+    for (let k = 0; k < CONCURRENCY && id > stop; k++, id -= step) batch.push(id);
     const metas = await Promise.all(batch.map((t) => metadata(t.toString())));
     checked += batch.length;
     metas.forEach((m, k) => { const row = m && toRow(m, batch[k]); if (row) onRow(row); });
     if (onRow.done?.()) break;
   }
-  return { lowest: id + 1n, checked };
+  return { lowest: id + step, checked };
 }
 
 async function json(r) { if (!r.ok) throw new Error(`supabase ${r.status}: ${await r.text()}`); return r.json(); }
@@ -132,7 +133,10 @@ export async function refresh(budgetMs = 50_000) {
   try {
     const existing = Object.fromEntries((await loadObjekts()).map((r) => [r.member.toLowerCase(), r]));
     const found = {};
+    const collections = {};
     const keep = (row) => {
+      if (!collections[row.collectionId]) collections[row.collectionId] = row;
+      if (SKIP_CLASSES.has(row.class)) return;
       const key = row.member.toLowerCase();
       const best = found[key] || existing[key];
       if (!best || BigInt(row.tokenId) > BigInt(best.token_id ?? best.tokenId)) found[key] = row;
@@ -148,15 +152,26 @@ export async function refresh(budgetMs = 50_000) {
     let backfill = state.backfill ? BigInt(state.backfill) : p1.lowest;
     if (!prevNewest) backfill = p1.lowest;
 
-    // 2. keep going further back for members not found yet
+    // 2. go further back through history with the time left, to find every collection
     let p2 = { checked: 0 };
-    if (missing().length && Date.now() < deadline) {
-      const stopWhenDone = Object.assign(keep, { done: () => !missing().length });
-      p2 = await walk(backfill - 1n, 0n, deadline, stopWhenDone);
+    if (Date.now() < deadline && backfill > 1n) {
+      p2 = await walk(backfill - 1n, 0n, deadline, keep, STRIDE);
       backfill = p2.lowest;
     }
 
     const rows = Object.values(found).map((d) => ({ member: d.member, token_id: Number(d.tokenId), data: d, updated_at: new Date().toISOString() }));
+    const coll = Object.values(collections).map((d) => ({
+      collection_id: d.collectionId, member: d.member, season: d.season, collection_no: d.collectionNo,
+      class: d.class, image: d.image, background: d.background,
+    }));
+    if (coll.length) {
+      const r = await supabase("collections?on_conflict=collection_id", {
+        method: "POST",
+        headers: { prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify(coll),
+      });
+      if (!r.ok) throw new Error(`supabase ${r.status}: ${await r.text()}`);
+    }
     if (rows.length) {
       await json(await supabase("objekts?on_conflict=member", {
         method: "POST",
@@ -173,7 +188,7 @@ export async function refresh(budgetMs = 50_000) {
         running_until: new Date(0).toISOString(),
       }),
     });
-    return { updated: rows.map((r) => r.member), newestToken: newest.toString(), checked: p1.checked + p2.checked, stillMissing: missing(), ms: Date.now() - started };
+    return { updated: rows.map((r) => r.member), newCollections: coll.length, checked: p1.checked + p2.checked, scannedBackTo: backfill.toString(), stillMissing: missing(), ms: Date.now() - started };
   } catch (e) {
     await supabase("scan_state?id=eq.1", { method: "PATCH", body: JSON.stringify({ running_until: new Date(0).toISOString() }) });
     throw e;
