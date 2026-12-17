@@ -1,42 +1,38 @@
-# idntt OT24 bias ranker
+# objekt ranker
 
-A bias ranker, tier list maker and community leaderboard for idntt. The objekt art is read from the Base chain.
+A fan site for idntt, tripleS and ARTMS: rank your favourite members, make tier lists, and see what everyone else picked. The cards use each member's real objekts from COSMO. Switch between the three groups at the top of the page.
 
-## How the objekt images work (same approach as Apollo)
+## What's on the site
 
-- **Reading the chain** (`api/_scan.js`): finds the newest mint on COSMO's objekt contract on Base (`0xfff1b07ea8439d571c35dd36e942c66e3f63f56c`), then counts down through token ids and reads each token's metadata from COSMO's metadata endpoint, which is the one Apollo's indexer uses. The newest idntt objekt for each member is saved in Supabase. Each refresh only reads tokens minted since the last one, then goes further back for any members still missing.
-- **When it refreshes:** every 30 minutes from a GitHub Action (`.github/workflows/refresh.yml`), once a day from Vercel's cron, and in the background when a visitor finds the data over an hour old. Open `/api/refresh` to run one by hand.
-- **Collections catalogue:** every idntt collection the scanner sees is saved in the `collections` table, which powers the "see all their objekts" view. Going back through history it samples every 15th token (`BACKFILL_STRIDE`), so it covers COSMO's whole history in a few days.
-- **Serving** (`api/objekts.js`): reads from Supabase, so the list loads instantly.
-- **Images** (`api/img.js`): resized to WebP at 300, 600 or 1200 pixels wide, the same sizes Apollo mirrors, and cached on Vercel's CDN for a year.
+- **Bias ranker:** pick between two members at a time until you have your full ranking. You can tie, undo or start again. Ties come back at the end for a second look. Rank the whole group or just one unit.
+- **Collection ranker:** pick a season and collection number, such as Autumn26 105Z, and rank every member's version of that objekt.
+- **Compare with a friend:** share a link to your ranking. When your friend finishes theirs, the site shows how in sync you are.
+- **Tier list:** drag members into tiers and rename or recolour them.
+- **Community:** a leaderboard built from everyone's rankings, plus a live feed of recent rankings with each person's country flag.
+- **Objekts:** tap any member's objekt to see all their objekts, then tap one to flip it over like on Apollo. You can choose which objekt shows on that member's cards.
+- **Export:** save your ranking or tier list as an image sized for Instagram stories, Instagram posts, square posts or X.
 
-## Setup (about 15 minutes, all free tiers)
+## Where the objekts come from
 
-1. **GitHub:** create a new repository and upload everything in this folder.
-2. **Supabase** (stores community rankings): create a project at supabase.com. Open SQL Editor and run `supabase.sql`, then `supabase-update.sql`, then `supabase-update-2.sql`. Then copy the **Project URL** (Project Settings → Data API) and the **secret key** (Project Settings → API Keys → Secret keys, starts with `sb_secret_`).
-3. **Vercel:** at vercel.com choose Add New → Project, import the GitHub repo, and add these environment variables:
-   - `SUPABASE_URL`: the Project URL
-   - `SUPABASE_SECRET_KEY`: the `sb_secret_…` key. Keep it secret: it only lives in Vercel and never reaches the browser.
-   - `HASH_SALT`: any random string. It's used to rate-limit submissions without storing anyone's IP.
-   - `BASE_RPC_URL` (recommended): a Base mainnet RPC link from a free Alchemy or QuickNode account. If you leave it out, the site uses the public `https://mainnet.base.org`, which has tighter limits.
-4. Click Deploy. Open `your-site.vercel.app/api/refresh` a few times, waiting for each to finish, until `stillMissing` is empty.
+Objekts are digital photocards stored on the Base blockchain. The site reads them itself, the same way Apollo does. Every 30 minutes it checks for new ones and saves them, so member pages fill up over the first few days and stay up to date after that.
 
-## Tuning (optional environment variables)
+## What runs it (all free)
 
-| Variable | Default | What it does |
-|---|---|---|
-| `CONCURRENCY` | 24 | Metadata lookups running in parallel |
+- **Vercel** hosts the site.
+- **Supabase** stores the rankings and the objekt list.
+- **Alchemy** connects the site to the blockchain.
+- **GitHub** holds the files and runs the 30-minute check.
 
-If some members show "Not found in recent mints yet", open `/api/refresh` a few more times. Each run goes further back through older tokens.
+## Making changes
 
-## Files
+Edit or upload files in the GitHub repo. Vercel updates the live site by itself about two minutes later.
 
-- `public/index.html`: the whole front end
-- `api/_scan.js`: reads the chain and the metadata into Supabase
-- `api/objekts.js`: the objekt list, from Supabase
-- `api/refresh.js`: runs a refresh (cron, or by hand)
-- `api/collections.js`: every collection found for one member
-- `api/img.js`: resizes COSMO images and caches them
-- `api/rankings.js`, `api/submit.js`: community board (Supabase)
-- `api/geo.js`: visitor's country from Vercel's IP geolocation
-- `supabase.sql`, `supabase-update.sql`: the database tables
+To check for new objekts straight away instead of waiting, open `your-site.vercel.app/api/refresh`.
+
+## Settings kept in Vercel
+
+These are saved under Settings → Environment Variables. Never share them.
+
+- `SUPABASE_URL` and `SUPABASE_SECRET_KEY`: connect the site to the database
+- `BASE_RPC_URL`: the Alchemy link
+- `HASH_SALT`: any random words, used to stop people spamming rankings

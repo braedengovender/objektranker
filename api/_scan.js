@@ -9,6 +9,7 @@
 //   time left going further back for members that haven't been found yet.
 
 import { supabase } from "./_supabase.js";
+import { ARTIST_KEYS, GROUPS } from "./_members.js";
 
 const OBJEKT = "0xfff1b07ea8439d571c35dd36e942c66e3f63f56c"; // objekt proxy on Base mainnet
 const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
@@ -18,7 +19,7 @@ const RPC = process.env.BASE_RPC_URL || "https://mainnet.base.org";
 const CONCURRENCY = Number(process.env.CONCURRENCY || 24);
 const SKIP_CLASSES = new Set(["Unit", "Welcome", "Zero"]); // not used for a member's main card
 const STRIDE = BigInt(process.env.BACKFILL_STRIDE || 15); // going back through history, look at every Nth token
-export const MEMBERS = "DoHun HeeJu SunJae TaeIn JaeYoung JuHo JiWoon HwanHee CheongMyeong Towa KyuHyuk NuRi SeongJun YeJoon GyeongBeen EunSoo GiWoong JooHeon GyungHo EunChan EunSung DoHyung GyeongRyul JiHoo".split(" ");
+export const MEMBERS = Object.values(GROUPS).flat();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hex = (n) => "0x" + n.toString(16);
@@ -79,12 +80,14 @@ async function metadata(tokenId) {
 }
 
 function toRow(m, tokenId) {
-  if (String(trait(m, "Artist")).toLowerCase() !== "idntt") return null;
+  const artist = ARTIST_KEYS[String(trait(m, "Artist")).toLowerCase()];
+  if (!artist) return null;
   const cls = trait(m, "Class");
   if (cls === "Unit") return null;
   const member = trait(m, "Member");
   if (!member || typeof m.image !== "string" || !m.image.startsWith("https://")) return null;
   return {
+    artist,
     member,
     collectionId: String(m.name || "").replace(/ #\d+$/, ""),
     season: trait(m, "Season") || "",
@@ -161,7 +164,7 @@ export async function refresh(budgetMs = 50_000) {
 
     const rows = Object.values(found).map((d) => ({ member: d.member, token_id: Number(d.tokenId), data: d, updated_at: new Date().toISOString() }));
     const coll = Object.values(collections).map((d) => ({
-      collection_id: d.collectionId, member: d.member, season: d.season, collection_no: d.collectionNo,
+      collection_id: d.collectionId, artist: d.artist, member: d.member, season: d.season, collection_no: d.collectionNo,
       class: d.class, image: d.image, background: d.background,
     }));
     if (coll.length) {
