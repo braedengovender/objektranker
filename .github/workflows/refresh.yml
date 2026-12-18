@@ -1,10 +1,24 @@
+# Keeps the site's chain scanner running: calls /api/refresh every 5 minutes.
+# GitHub runs this for free on public repositories. GitHub's timer is "best effort",
+# so runs can come late or be skipped when GitHub is busy.
 name: Scan Base chain
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - run: curl -fsS --max-time 90 https://idntt-ranker.vercel.app/api/refresh
+      - name: Scan for new objekts
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -sS -o out.txt -w "%{http_code}" --max-time 90 -A "objektranker-scan (GitHub Actions)" https://objektranker.vercel.app/api/refresh || echo 000)
+            echo "Try $i: HTTP $code"; head -c 800 out.txt; echo
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          # shows on the run's summary page, so the reason is visible without opening the log
+          echo "::error title=Scan failed::The site answered HTTP $code: $(head -c 300 out.txt | tr '\n' ' ')"
+          exit 1
